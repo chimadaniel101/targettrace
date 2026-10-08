@@ -25,3 +25,17 @@ export function recordFailure(key: string) {
 export function clearFailures(key: string) {
   fails.delete(key);
 }
+
+// Generic "allow at most `max` events per `windowMs`" counter. Returns false once the limit is hit.
+const hits = new Map<string, number[]>();
+export function allow(key: string, max: number, windowMs: number) {
+  const now = Date.now();
+  const recent = (hits.get(key) ?? []).filter((t) => now - t < windowMs);
+  if (recent.length >= max) {
+    hits.set(key, recent);
+    return false;
+  }
+  recent.push(now);
+  hits.set(key, recent);
+  return true;
+}

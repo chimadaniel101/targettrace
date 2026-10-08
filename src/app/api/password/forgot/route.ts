@@ -1,0 +1,66 @@
+import { NextResponse, after } from "next/server";
+import { createHash, randomBytes } from "node:crypto";
+import { db } from "@/lib/db";
+import { allow } from "@/lib/auth/throttle";
+import { appUrl, sendMail } from "@/lib/mailer";
+
+const RESET_MINUTES = 60;
+const hashToken = (t: string) => createHash("sha256").update(t).digest("hex");
+
+// Always answers the same way, whether or not the email has an account (so it can't be used to find accounts).
+const SAME = { ok: true, message: "If that email has an account, we've sent a link to reset the password." };
+
+export async function POST(req: Request) {
+  let body: { email?: string };
+  try {
+    body = await req.json();
+  } catch {
+    return NextResponse.json({ error: "Bad request" }, { status: 400 });
+  }
+  const email = String(body.email ?? "").trim().toLowerCase().slice(0, 200);
+  if (!/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(email)) {
+    return NextResponse.json({ error: "Please enter a valid email address." }, { status: 400 });
+  }
+
+  const ip = req.headers.get("x-forwarded-for")?.split(",")[0]?.trim() || "unknown";
+  if (!allow(`forgot-ip:${ip}`, 10, 60 * 60 * 1000)) {
+    return NextResponse.json({ error: "Too many requests. Please try again later." }, { status: 429 });
+  }
+  // Per-email cap: extra requests are silently ignored, so nobody can flood an inbox.
+  if (!allow(`forgot:${email}`, 3, 60 * 60 * 1000)) return NextResponse.json(SAME);
+
+  // The slow part (database + email) runs after the reply, so response time doesn't reveal whether the account exists.
+  after(async () => {
+    try {
+      const user = await db.user.findUnique({ where: { email } });
+      if (!user || user.suspended) return;
+
+      const token = randomBytes(32).toString("base64url");
+      await db.passwordReset.deleteMany({ where: { userId: user.id, usedAt: null } }); // only the newest link works
+      await db.passwordReset.create({
+        data: { userId: user.id, tokenHash: hashToken(token), expiresAt: new Date(Date.now() + RESET_MINUTES * 60 * 1000) },
+      });
+
+      const link = `${appUrl()}/reset-password?token=${token}`;
+      const first = user.name.split(" ")[0] || "there";
+      await sendMail({
+        to: user.email,
+        subject: "Reset your BuildLink password",
+        text:
+          `Hi ${first},\n\nSomeone asked to reset the password for your BuildLink account. ` +
+          `Use this link within ${RESET_MINUTES} minutes:\n\n${link}\n\n` +
+          `If this wasn't you, ignore this email. Your password won't change.\n\n- BuildLink`,
+        html:
+          `<p>Hi ${first.replace(/[<>&"]/g, "")},</p>` +
+          `<p>Someone asked to reset the password for your BuildLink account. Use the button below within ${RESET_MINUTES} minutes.</p>` +
+          `<p><a href="${link}" style="background:#7c3aed;color:#fff;padding:12px 20px;border-radius:10px;text-decoration:none;font-weight:bold">Reset my password</a></p>` +
+          `<p style="color:#666;font-size:13px">If the button doesn't work, paste this into your browser:<br>${link}</p>` +
+          `<p style="color:#666;font-size:13px">If this wasn't you, ignore this email. Your password won't change.</p>`,
+      });
+    } catch (err) {
+      console.error("password reset request failed:", err instanceof Error ? err.message : "unknown error");
+    }
+  });
+
+  return NextResponse.json(SAME);
+}

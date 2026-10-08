@@ -15,6 +15,7 @@ async function Results({ searchParams }: { searchParams: Params }) {
     where: {
       verification: "VERIFIED",
       available: true,
+      user: { suspended: false },
       ...(service && { service: { slug: service } }),
       ...(city && { location: { city } }),
       ...(q && { OR: [{ bio: { contains: q } }, { businessName: { contains: q } }] }),

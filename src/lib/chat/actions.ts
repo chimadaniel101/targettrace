@@ -32,7 +32,7 @@ export async function getCatalogForBot() {
 
 export async function findWorkers(service: string, city: string, preference: Preference = "any"): Promise<WorkerCard[]> {
   const rows = await db.workerProfile.findMany({
-    where: { verification: "VERIFIED", available: true, service: { slug: service }, location: { city } },
+    where: { verification: "VERIFIED", available: true, user: { suspended: false }, service: { slug: service }, location: { city } },
     include: { user: true, service: true, location: true },
     take: 50,
   });

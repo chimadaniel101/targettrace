@@ -73,6 +73,12 @@ async function Content({ searchParams }: { searchParams: Params }) {
           <div className="text-sm font-semibold text-faint">Verification</div>
           <span className={`mt-2 inline-block rounded-full px-3 py-1 text-sm font-bold ${status.tone}`}>{status.label}</span>
           <p className="mt-3 text-sm text-muted">{status.text}</p>
+          {w.verificationNote && w.verification !== "VERIFIED" && (
+            <div className="mt-4 rounded-xl border border-amber-500/40 bg-amber-500/10 p-3 text-sm">
+              <div className="text-xs font-bold uppercase tracking-wide text-amber-600 dark:text-amber-400">Message from the BuildLink team</div>
+              <p className="mt-1">{w.verificationNote}</p>
+            </div>
+          )}
         </div>
         <div className="rounded-3xl border border-line bg-card p-6">
           <div className="text-sm font-semibold text-faint">Your plan</div>

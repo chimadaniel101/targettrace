@@ -1,6 +1,7 @@
 "use client";
 
 import { useState } from "react";
+import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { PLANS } from "@/lib/plans";
 import { SERVICE_ICONS } from "@/lib/icons";
@@ -74,6 +75,9 @@ function SignIn() {
       <div>
         <label className={label} htmlFor="password">Password</label>
         <input id="password" name="password" type="password" autoComplete="current-password" required className={input} />
+        <Link href="/forgot-password" className="mt-2 inline-block text-sm font-semibold text-violet-500 hover:underline">
+          Forgot your password?
+        </Link>
       </div>
       {error && <p role="alert" className="rounded-xl bg-red-500/10 px-3.5 py-2.5 text-sm text-red-500">{error}</p>}
       <button disabled={busy} className={btn}>{busy ? "Signing in…" : "Sign in"}</button>

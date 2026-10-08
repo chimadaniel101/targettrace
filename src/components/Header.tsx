@@ -29,8 +29,10 @@ export default function Header() {
             <Link
               key={t.href}
               href={t.href}
-              className={`rounded-full px-4 py-1.5 font-medium transition ${
-                active(t.href) ? "bg-fg text-bg" : "text-muted hover:text-fg"
+              className={`rounded-full px-4 py-1.5 font-medium outline-none transition-colors duration-150 ${
+                active(t.href)
+                  ? "bg-fg text-bg"
+                  : "text-muted hover:bg-violet-500/20 hover:text-fg focus-visible:bg-violet-500/20 focus-visible:text-fg"
               }`}
             >
               {t.label}
@@ -47,8 +49,8 @@ export default function Header() {
           <Link
             key={t.href}
             href={t.href}
-            className={`whitespace-nowrap rounded-full px-3.5 py-1.5 ${
-              active(t.href) ? "bg-fg text-bg" : "bg-card text-muted"
+            className={`whitespace-nowrap rounded-full px-3.5 py-1.5 transition-colors ${
+              active(t.href) ? "bg-fg text-bg" : "bg-card text-muted hover:bg-violet-500/20 hover:text-fg active:bg-violet-500/20"
             }`}
           >
             {t.label}

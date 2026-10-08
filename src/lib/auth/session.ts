@@ -15,19 +15,22 @@ function secret() {
 const sign = (payload: string) => createHmac("sha256", secret()).update(payload).digest("base64url");
 
 function makeToken(userId: string) {
-  const payload = Buffer.from(JSON.stringify({ u: userId, exp: Math.floor(Date.now() / 1000) + MAX_AGE })).toString("base64url");
+  const now = Math.floor(Date.now() / 1000);
+  const payload = Buffer.from(JSON.stringify({ u: userId, iat: now, exp: now + MAX_AGE })).toString("base64url");
   return `${payload}.${sign(payload)}`;
 }
 
-function readToken(token: string): string | null {
+// iat = when the login was issued (seconds). Older cookies without it count as 0.
+function readToken(token: string): { userId: string; iat: number } | null {
   const [payload, sig] = token.split(".");
   if (!payload || !sig) return null;
   const good = Buffer.from(sign(payload));
   const given = Buffer.from(sig);
   if (good.length !== given.length || !timingSafeEqual(good, given)) return null;
   try {
-    const { u, exp } = JSON.parse(Buffer.from(payload, "base64url").toString());
-    return typeof u === "string" && typeof exp === "number" && exp > Date.now() / 1000 ? u : null;
+    const { u, iat, exp } = JSON.parse(Buffer.from(payload, "base64url").toString());
+    if (typeof u !== "string" || typeof exp !== "number" || exp <= Date.now() / 1000) return null;
+    return { userId: u, iat: typeof iat === "number" ? iat : 0 };
   } catch {
     return null;
   }
@@ -47,7 +50,7 @@ export async function endSession() {
   (await cookies()).delete(COOKIE);
 }
 
-export async function sessionUserId(): Promise<string | null> {
+export async function readSession(): Promise<{ userId: string; iat: number } | null> {
   await connection(); // expiry check uses the clock, so this must run per request, never at prerender
   const token = (await cookies()).get(COOKIE)?.value;
   return token ? readToken(token) : null;

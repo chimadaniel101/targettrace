@@ -36,9 +36,13 @@ export async function POST(req: Request) {
   if (!convo) convo = await db.conversation.create({ data: {} });
 
   await db.message.create({ data: { conversationId: convo.id, sender: "CUSTOMER", body: text } });
+  if (convo.status === "CLOSED") {
+    await db.conversation.update({ where: { id: convo.id }, data: { status: "ACTIVE" } });
+  }
 
-  // A human has taken over: store the message, the operator replies from the dashboard.
+  // A human has taken over: store the message and flag it, the operator replies from the staff inbox.
   if (convo.mode === "HUMAN") {
+    await db.conversation.update({ where: { id: convo.id }, data: { needsHuman: true } });
     return NextResponse.json({ conversationId: convo.id, reply: null, mode: "HUMAN" });
   }
 

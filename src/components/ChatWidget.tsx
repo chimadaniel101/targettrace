@@ -1,6 +1,7 @@
 "use client";
 
 import { useCallback, useEffect, useRef, useState } from "react";
+import { usePathname } from "next/navigation";
 
 type Msg = { id: string; sender: "CUSTOMER" | "BOT" | "OPERATOR"; body: string };
 type Worker = {
@@ -23,6 +24,7 @@ export default function ChatWidget() {
   const [busy, setBusy] = useState(false);
   const [convoId, setConvoId] = useState<string | null>(null);
   const endRef = useRef<HTMLDivElement>(null);
+  const path = usePathname();
 
   const merge = useCallback((incoming: Msg[]) => {
     setMsgs((cur) => {
@@ -89,6 +91,9 @@ export default function ChatWidget() {
       setBusy(false);
     }
   }
+
+  // staff have their own inbox; the customer chat bubble doesn't belong in that area
+  if (path.startsWith("/staff")) return null;
 
   return (
     <>

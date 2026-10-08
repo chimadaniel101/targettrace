@@ -8,13 +8,15 @@ A marketplace that connects customers with verified construction workers (plumbe
 - Customer picker: trade, then the kind of job, then city
 - Worker registration and sign-in, with three plans (Free, Professional for single-person businesses, Business for companies), qualification uploads, and a worker account page with verification status
 - Chat assistant: finds verified workers by trade and city, prefers single professionals or companies as asked, logs a job request, and flags a conversation for a human
-- Security basics: scrypt password hashing, signed httpOnly session cookies, upload content checks, private file storage, login throttling
+- Staff area at `/staff` (hidden from everyone who isn't admin or operator): review worker documents and approve or send back with a note, suspend accounts (admin only), a live chat inbox where staff take over a customer's conversation (and hand it back), and a list of customer job requests
+- Security basics: scrypt password hashing, signed httpOnly session cookies, upload content checks, private file storage, login throttling, server-side staff checks on every page and action, same-site check on staff actions
+
+- Forgot-password by email: one-time links (60 minutes, single use, only a hash stored), the same answer whether or not an email has an account, per-address and per-source limits, and a reset signs out every older login
 
 ## Not built yet
 
-- Staff area to verify workers and answer flagged chats
 - Payments and plan pricing
-- Password reset and email confirmation
+- Email confirmation at sign-up
 - Cloud file storage (uploads are saved to `storage/` on the server)
 
 ## Run it locally
@@ -30,6 +32,17 @@ npm run dev                   # http://localhost:3000
 ```
 
 To switch the chat assistant to Claude, set `ANTHROPIC_API_KEY` in `.env`.
+
+Password-reset emails: set `APP_URL` and either `SMTP_*` (Gmail app password works) or `RESEND_API_KEY` + `MAIL_FROM` in `.env` (see `.env.example`). With neither set, local development saves each email to `storage/outbox/` so you can open it and click the link.
+
+Create your staff account (there is deliberately no public way to become staff):
+
+```bash
+npm run make-admin -- you@example.com "Your Name"            # admin; prints a one-time password
+npm run make-admin -- helper@example.com "Their Name" OPERATOR
+```
+
+Then sign in at `/signin` and open `/staff`. Admins can do everything; operators can review workers and answer chats but can't suspend accounts.
 
 ## Stack
 

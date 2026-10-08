@@ -18,12 +18,28 @@ model User {
   phone        String?
   role         String   @default("CUSTOMER")
   suspended    Boolean  @default(false)
+  passwordChangedAt DateTime? // sessions issued before this are no longer valid
   createdAt    DateTime @default(now())
+
+  passwordResets PasswordReset[]
 
   workerProfile WorkerProfile?
   jobs          JobRequest[]    @relation("CustomerJobs")
   conversations Conversation[]  @relation("CustomerConversations")
   reviews       Review[]        @relation("ReviewAuthor")
+}
+
+// One-time "forgot password" links. Only a SHA-256 hash of the token is stored, never the token itself.
+model PasswordReset {
+  id        String    @id @default(cuid())
+  userId    String
+  user      User      @relation(fields: [userId], references: [id])
+  tokenHash String    @unique
+  expiresAt DateTime
+  usedAt    DateTime?
+  createdAt DateTime  @default(now())
+
+  @@index([userId])
 }
 
 model Service {
@@ -66,6 +82,9 @@ model WorkerProfile {
   createdAt     DateTime @default(now())
 
   rcNumber      String? // company registration number (CAC), BUSINESS plan
+  verificationNote String? // staff note shown to the worker (e.g. why more documents are needed)
+  verifiedAt       DateTime?
+  verifiedById     String? // staff user who made the last decision
 
   matches        JobMatch[]
   reviews        Review[]
