@@ -7,7 +7,11 @@ import {
 // It finds the trade and city (tolerating typos and everyday Nigerian phrasing), answers common
 // questions with fixed, honest answers, and hands off to a person when asked or when upset.
 
-export type BotReply = { text: string; workers?: WorkerCard[]; handoff?: boolean };
+// unclear = the built-in assistant did not understand the message (so an AI, if configured, gets a chance).
+export type BotReply = { text: string; workers?: WorkerCard[]; handoff?: boolean; unclear?: boolean };
+
+// What an AI worked out from a messy message. Overrides the keyword matching when present.
+export type Hints = { service?: string; city?: string; preference?: Preference };
 
 // ---------- what people say -> which trade ----------
 // Words of 4+ letters match at the START of a word ("tile" also matches "tiles"); words of 3 or fewer must match whole.
@@ -115,7 +119,7 @@ const RE = {
     /\b(human|operator|real person|live (chat|person)|representative|customer (care|service|support)|(speak|talk|chat) (to|with) (a |an |the )?(person|someone|somebody|staff|team|agent|human|manager))\b|\bagent\b/,
   complaint: /\b(complain\w*|refund|disput\w*|cheated|scammed|fraud\w*|bad (service|work)|unhappy|report (a|the|this) (worker|artisan)|sue)\b/,
   thanks: /^\s*(ok(ay)?|thanks?( you| u)?|thank you|thx|tnx|cool|nice( one)?|great|alright|bye|goodbye|cheers|no problem|noted)[\s.!]*$/,
-  greeting: /\b(hi+|hello+|hey+|good (morning|afternoon|evening|day)|how far|howdy|sup|abeg)\b/,
+  greeting: /\b(hi+|hello+|hey+|good (morning|afternoon|evening|day)|how far|howdy|sup)\b/,
   price: /\bhow much\b|\bcosts?\b|\bprices?\b|\bcharges?\b|\brates?\b|\bfees?\b|expensive|\bcheap/,
   payment:
     /how (do|can|will|should) (i|we) pay|payment (method|option|plan|system)|(do|can) you (take|accept|process) payment|pay (online|through|via|by)|\bescrow\b|pay (the )?(worker|artisan|upfront|deposit)|\bdeposit\b/,
@@ -134,7 +138,7 @@ const RE = {
   company: /(company|firm|registered|team of|business)/,
 };
 
-export async function ruleBasedReply(conversationId: string, customerMessages: string[]): Promise<BotReply> {
+export async function ruleBasedReply(conversationId: string, customerMessages: string[], hints: Hints = {}): Promise<BotReply> {
   const lastRaw = customerMessages.at(-1) ?? "";
   const last = lastRaw.toLowerCase().trim();
   const all = ` ${customerMessages.join(" \n ").toLowerCase()} `;
@@ -150,23 +154,29 @@ export async function ruleBasedReply(conversationId: string, customerMessages: s
   if (RE.human.test(last)) return handoff(A.human);
 
   // 2. what trade and which city (the latest thing said wins)
-  const tokens = [...all.matchAll(/[a-z]{4,}/g)].map((m) => ({ word: m[0], index: m.index! }));
-  let service: string | undefined;
-  let best = -1;
-  for (const s of services) {
-    const kws = [s.name.toLowerCase(), ...(KEYWORDS[s.slug] ?? [])];
-    const i = Math.max(...kws.map((k) => lastPos(all, k)), lastTypoPos(tokens, TYPO_ROOTS[s.slug] ?? []));
-    if (i > best) { best = i; service = s.slug; }
-  }
-  let city: string | undefined;
-  let bestC = -1;
-  for (const c of cities) {
-    const names = [c.city.toLowerCase(), ...(CITY_ALIASES[c.city] ?? [])];
-    const typo = tokens.filter((t) => t.word.length >= 5 && closeTo(t.word, c.city.toLowerCase().split(" ")[0])).map((t) => t.index);
-    const i = Math.max(...names.map((n) => lastPos(all, n)), ...typo, -1);
-    if (i > bestC) { bestC = i; city = c.city; }
-  }
-  const preference: Preference = RE.single.test(all) ? "individual" : RE.company.test(all) ? "business" : "any";
+  const detect = (text: string) => {
+    const tokens = [...text.matchAll(/[a-z]{4,}/g)].map((m) => ({ word: m[0], index: m.index! }));
+    let svc: string | undefined;
+    let best = -1;
+    for (const s of services) {
+      const kws = [s.name.toLowerCase(), ...(KEYWORDS[s.slug] ?? [])];
+      const i = Math.max(...kws.map((k) => lastPos(text, k)), lastTypoPos(tokens, TYPO_ROOTS[s.slug] ?? []));
+      if (i > best) { best = i; svc = s.slug; }
+    }
+    let cty: string | undefined;
+    let bestC = -1;
+    for (const c of cities) {
+      const names = [c.city.toLowerCase(), ...(CITY_ALIASES[c.city] ?? [])];
+      const typo = tokens.filter((t) => t.word.length >= 5 && closeTo(t.word, c.city.toLowerCase().split(" ")[0])).map((t) => t.index);
+      const i = Math.max(...names.map((n) => lastPos(text, n)), ...typo, -1);
+      if (i > bestC) { bestC = i; cty = c.city; }
+    }
+    return { service: svc, city: cty };
+  };
+  let { service, city } = detect(all);
+  if (hints.service && services.some((s) => s.slug === hints.service)) service = hints.service;
+  if (hints.city && cities.some((c) => c.city === hints.city)) city = hints.city;
+  const preference: Preference = hints.preference ?? (RE.single.test(all) ? "individual" : RE.company.test(all) ? "business" : "any");
   const phone = grabPhone(customerMessages.join(" "));
   const serviceName = services.find((s) => s.slug === service)?.name;
   const sn = serviceName?.toLowerCase();
@@ -201,12 +211,26 @@ export async function ruleBasedReply(conversationId: string, customerMessages: s
     return { text: `You can find ${services.map((s) => s.name.toLowerCase()).join(", ")}. What do you need, and in which city?` };
   }
 
+  // Mid-conversation, a message that adds nothing about the job is not understood. Without this, the
+  // assistant would answer "we have no plumber" again to anything, e.g. "can i pay you with bitcoin".
+  const cues = detect(` ${last} `);
+  const affirm = /^\s*(yes|yeah|yep|yup|ya|ok(ay)?|sure|please|go ahead|do it|no|nope|nah|any(one)?|either|alright|fine|continue|proceed|send( it)?)\b/;
+  const addsNothing = !cues.service && !cues.city && !grabPhone(last) && !(affirm.test(last) && last.split(/\s+/).length <= 4) && !RE.single.test(last) && !RE.company.test(last);
+  if ((service || city) && customerMessages.length > 1 && addsNothing && !hints.service && !hints.city && !hints.preference) {
+    const what = [sn, city].filter(Boolean).join(" in ");
+    return {
+      text: `I'm not sure I understood that. We can carry on with your request (${what}): tell me what's missing, or give me your phone number and a line about the job. You can also ask about prices, verification or how TargetTrace works, or type "human" to talk to our team.`,
+      unclear: true,
+    };
+  }
+
   // 4. finding a worker
   if (!service && !city) {
-    if (RE.greeting.test(last) && customerMessages.length === 1) {
+    // a greeting only counts when the message is short; "good evening sir, I need help with..." is a real request
+    if (RE.greeting.test(last) && customerMessages.length === 1 && last.split(/\s+/).length <= 4) {
       return { text: `Hello 👋 I can help you find a worker. What do you need, and which city are you in? For example: "I need an engineer in Lagos".` };
     }
-    return { text: customerMessages.length > 1 ? `${A.menu}` : RE.greeting.test(last) ? A.how : A.menu };
+    return { text: A.menu, unclear: true };
   }
   if (!service) {
     return { text: `Got it, ${city}. What kind of worker do you need? (plumber, electrician, engineer, tiler, painter, mason...)` };

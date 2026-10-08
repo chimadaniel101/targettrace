@@ -9,7 +9,8 @@
     "lint": "eslint",
     "make-admin": "tsx prisma/make-admin.ts",
     "test-email": "tsx scripts/test-email.ts",
-    "test-chat": "tsx scripts/test-chat.ts"
+    "test-chat": "tsx scripts/test-chat.ts",
+    "groq-models": "tsx scripts/groq-models.ts"
   },
   "dependencies": {
     "@anthropic-ai/sdk": "^0.132.1",

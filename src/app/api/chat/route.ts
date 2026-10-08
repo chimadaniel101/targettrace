@@ -1,7 +1,7 @@
 import { NextResponse } from "next/server";
 import { db } from "@/lib/db";
 import { allow } from "@/lib/auth/throttle";
-import { claudeEnabled, claudeReply } from "@/lib/chat/claude";
+import { chatReply } from "@/lib/chat/ai";
 import { ruleBasedReply, type BotReply } from "@/lib/chat/rules";
 
 const publicMsg = (m: { id: string; sender: string; body: string; createdAt: Date }) => ({
@@ -75,16 +75,15 @@ export async function POST(req: Request) {
   });
   const customerTexts = history.filter((m) => m.sender === "CUSTOMER").map((m) => m.body);
 
+  // chatReply decides built-in vs AI, and already falls back to the built-in assistant if an AI call fails
   let reply: BotReply;
   try {
-    reply = claudeEnabled()
-      ? await claudeReply(
-          convo.id,
-          history.map((m) => ({ role: m.sender === "CUSTOMER" ? ("user" as const) : ("assistant" as const), content: m.body })),
-        )
-      : await ruleBasedReply(convo.id, customerTexts);
+    reply = await chatReply(
+      convo.id,
+      history.map((m) => ({ role: m.sender === "CUSTOMER" ? ("user" as const) : ("assistant" as const), content: m.body })),
+    );
   } catch (err) {
-    console.error("chat bot error, using built-in assistant:", err);
+    console.error("chat: unexpected error, using built-in assistant:", err instanceof Error ? err.message : "unknown error");
     reply = await ruleBasedReply(convo.id, customerTexts);
   }
 
