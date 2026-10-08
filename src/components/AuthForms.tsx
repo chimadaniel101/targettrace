@@ -15,10 +15,10 @@ type Props = {
 };
 
 const input =
-  "w-full rounded-xl border border-line bg-card px-3.5 py-2.5 text-sm text-fg outline-none placeholder:text-faint focus:border-violet-400";
+  "w-full rounded-xl border border-line bg-card px-3.5 py-2.5 text-sm text-fg outline-none placeholder:text-faint focus:border-brand";
 const label = "mb-1.5 block text-sm font-semibold";
 const btn =
-  "w-full rounded-xl bg-gradient-to-r from-violet-500 to-fuchsia-500 px-5 py-3 font-bold text-white transition hover:opacity-90 disabled:opacity-50";
+  "w-full rounded-xl bg-gradient-to-r from-brand to-brand-deep px-5 py-3 font-bold text-on-brand transition hover:opacity-90 disabled:opacity-50";
 
 export default function AuthForms({ services, cities, initialMode, initialPlan }: Props) {
   const [mode, setMode] = useState(initialMode);
@@ -75,7 +75,7 @@ function SignIn() {
       <div>
         <label className={label} htmlFor="password">Password</label>
         <input id="password" name="password" type="password" autoComplete="current-password" required className={input} />
-        <Link href="/forgot-password" className="mt-2 inline-block text-sm font-semibold text-violet-500 hover:underline">
+        <Link href="/forgot-password" className="mt-2 inline-block text-sm font-semibold text-brand-text hover:underline">
           Forgot your password?
         </Link>
       </div>
@@ -138,7 +138,7 @@ function Register({ services, cities, initialPlan }: Pick<Props, "services" | "c
               onClick={() => setPlan(p.id)}
               aria-pressed={plan === p.id}
               className={`rounded-2xl border p-4 text-left transition ${
-                plan === p.id ? "border-violet-400 bg-violet-500/10" : "border-line hover:border-line-hi"
+                plan === p.id ? "border-brand bg-brand/10" : "border-line hover:border-line-hi"
               }`}
             >
               <div className="font-bold">{p.name}</div>
@@ -226,7 +226,7 @@ function Register({ services, cities, initialPlan }: Pick<Props, "services" | "c
         <div>
           <h2 className="text-xl font-black">4. Your qualifications</h2>
           <p className="mt-1 text-sm text-muted">
-            Certificates, licences, ID or photos of past work. PDF, JPG or PNG, up to 5 MB each. Only you and the BuildLink team can see them. You can also add them later.
+            Certificates, licences, ID or photos of past work. PDF, JPG or PNG, up to 5 MB each. Only you and the TargetTrace team can see them. You can also add them later.
           </p>
         </div>
         {rows.map((r) => (
@@ -236,7 +236,7 @@ function Register({ services, cities, initialPlan }: Pick<Props, "services" | "c
           </div>
         ))}
         {rows.length < 5 && (
-          <button type="button" onClick={() => setRows((r) => [...r, r.length])} className="text-sm font-semibold text-violet-500 hover:underline">
+          <button type="button" onClick={() => setRows((r) => [...r, r.length])} className="text-sm font-semibold text-brand-text hover:underline">
             + Add another document
           </button>
         )}

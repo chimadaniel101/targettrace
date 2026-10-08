@@ -1,4 +1,5 @@
-import { NextResponse } from "next/server";
+import { NextResponse, after } from "next/server";
+import { sendVerificationEmail } from "@/lib/emailVerification";
 import { db } from "@/lib/db";
 import { hashPassword } from "@/lib/auth/password";
 import { startSession } from "@/lib/auth/session";
@@ -85,6 +86,7 @@ export async function POST(req: Request) {
     await db.workerProfile.update({ where: { id: user.workerProfile!.id }, data: { verification: "PENDING" } });
   }
 
+  after(() => sendVerificationEmail(user)); // confirmation link goes out after the reply, so sign-up stays fast
   await startSession(user.id);
   return NextResponse.json({ ok: true, saved, problems });
 }

@@ -7,7 +7,7 @@ import StaffNav from "@/components/StaffNav";
 // Signed-in staff area: always rendered per request, so navigations may wait on the server.
 export const instant = false;
 
-export const metadata = { title: "Staff — BuildLink", robots: { index: false, follow: false } };
+export const metadata = { title: "Staff — TargetTrace", robots: { index: false, follow: false } };
 
 async function Gate({ children }: { children: React.ReactNode }) {
   const staff = await getStaff();

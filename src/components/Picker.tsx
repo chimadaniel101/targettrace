@@ -41,7 +41,7 @@ export default function Picker({ services, cities }: Props) {
             onClick={() => pick(s.slug)}
             className={`flex items-center gap-2 rounded-full border px-4 py-2 text-sm font-medium transition ${
               service === s.slug
-                ? "border-transparent bg-gradient-to-r from-violet-500 to-fuchsia-500 text-white shadow-lg shadow-violet-500/30"
+                ? "border-transparent bg-gradient-to-r from-brand to-brand-deep text-on-brand shadow-lg shadow-brand/30"
                 : "border-line-hi text-soft hover:border-line-hi hover:text-fg"
             }`}
           >
@@ -62,7 +62,7 @@ export default function Picker({ services, cities }: Props) {
                 onClick={() => toggle(t)}
                 className={`rounded-xl border px-3.5 py-2 text-sm transition ${
                   tasks.includes(t)
-                    ? "border-violet-400 bg-violet-500/20 text-fg"
+                    ? "border-brand bg-brand/20 text-fg"
                     : "border-line bg-card text-soft hover:border-line-hi"
                 }`}
               >
@@ -103,7 +103,7 @@ export default function Picker({ services, cities }: Props) {
         onClick={(e) => !ready && e.preventDefault()}
         className={`mt-7 flex items-center justify-center gap-2 rounded-2xl px-6 py-4 text-base font-bold transition ${
           ready
-            ? "bg-gradient-to-r from-violet-500 via-fuchsia-500 to-orange-400 text-white shadow-xl shadow-fuchsia-500/25 hover:scale-[1.01]"
+            ? "bg-gradient-to-r from-brand to-brand-deep text-on-brand shadow-xl shadow-brand/25 hover:scale-[1.01]"
             : "cursor-not-allowed bg-card text-faint"
         }`}
       >

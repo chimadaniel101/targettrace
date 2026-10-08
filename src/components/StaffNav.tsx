@@ -26,7 +26,7 @@ export default function StaffNav({ name, role, pendingWorkers, waitingChats }: P
             >
               {t.label}
               {t.badge > 0 && (
-                <span className="rounded-full bg-fuchsia-500 px-2 py-0.5 text-xs font-bold text-white">{t.badge}</span>
+                <span className="rounded-full bg-brand px-2 py-0.5 text-xs font-bold text-on-brand">{t.badge}</span>
               )}
             </Link>
           );

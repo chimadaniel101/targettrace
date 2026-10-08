@@ -19,9 +19,11 @@ model User {
   role         String   @default("CUSTOMER")
   suspended    Boolean  @default(false)
   passwordChangedAt DateTime? // sessions issued before this are no longer valid
+  emailVerifiedAt   DateTime? // set when the owner clicks the confirmation link (staff accounts are pre-confirmed)
   createdAt    DateTime @default(now())
 
-  passwordResets PasswordReset[]
+  passwordResets     PasswordReset[]
+  emailVerifications EmailVerification[]
 
   workerProfile WorkerProfile?
   jobs          JobRequest[]    @relation("CustomerJobs")
@@ -31,6 +33,19 @@ model User {
 
 // One-time "forgot password" links. Only a SHA-256 hash of the token is stored, never the token itself.
 model PasswordReset {
+  id        String    @id @default(cuid())
+  userId    String
+  user      User      @relation(fields: [userId], references: [id])
+  tokenHash String    @unique
+  expiresAt DateTime
+  usedAt    DateTime?
+  createdAt DateTime  @default(now())
+
+  @@index([userId])
+}
+
+// One-time "confirm your email" links. Only a SHA-256 hash of the token is stored.
+model EmailVerification {
   id        String    @id @default(cuid())
   userId    String
   user      User      @relation(fields: [userId], references: [id])

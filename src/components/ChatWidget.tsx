@@ -1,6 +1,7 @@
 "use client";
 
 import { useCallback, useEffect, useRef, useState } from "react";
+import Image from "next/image";
 import { usePathname } from "next/navigation";
 
 type Msg = { id: string; sender: "CUSTOMER" | "BOT" | "OPERATOR"; body: string };
@@ -99,14 +100,17 @@ export default function ChatWidget() {
     <>
       {open && (
         <div className="fixed bottom-24 right-4 z-50 flex h-[min(600px,78vh)] w-[min(380px,calc(100vw-2rem))] animate-fade-up flex-col overflow-hidden rounded-3xl border border-line-hi bg-bg shadow-2xl">
-          <div className="flex items-center justify-between bg-gradient-to-r from-violet-500 to-fuchsia-500 px-4 py-3 text-white">
-            <div>
-              <div className="font-bold">BuildLink assistant</div>
-              <div className="flex items-center gap-1.5 text-xs text-white/80">
-                <span className="h-1.5 w-1.5 rounded-full bg-emerald-300" /> Online 24/7
+          <div className="flex items-center justify-between bg-gradient-to-r from-brand to-brand-deep px-4 py-3 text-on-brand">
+            <div className="flex items-center gap-3">
+              <Image src="/logo-mark.png" alt="" width={36} height={36} className="h-9 w-9 rounded-lg" />
+              <div>
+                <div className="font-bold">TargetTrace assistant</div>
+                <div className="flex items-center gap-1.5 text-xs text-on-brand/70">
+                  <span className="h-1.5 w-1.5 rounded-full bg-emerald-300" /> Online 24/7
+                </div>
               </div>
             </div>
-            <button onClick={() => setOpen(false)} aria-label="Close chat" className="rounded-full px-2 py-1 text-lg hover:bg-white/20">✕</button>
+            <button onClick={() => setOpen(false)} aria-label="Close chat" className="rounded-full px-2 py-1 text-lg hover:bg-black/10">✕</button>
           </div>
 
           <div className="flex-1 space-y-3 overflow-y-auto px-4 py-4">
@@ -116,11 +120,11 @@ export default function ChatWidget() {
                   <div
                     className={`max-w-[85%] whitespace-pre-wrap rounded-2xl px-3.5 py-2 text-sm ${
                       m.sender === "CUSTOMER"
-                        ? "rounded-br-sm bg-gradient-to-r from-violet-500 to-fuchsia-500 text-white"
+                        ? "rounded-br-sm bg-gradient-to-r from-brand to-brand-deep text-on-brand"
                         : "rounded-bl-sm border border-line bg-card text-fg"
                     }`}
                   >
-                    {m.sender === "OPERATOR" && <div className="mb-0.5 text-xs font-semibold text-emerald-500">BuildLink team</div>}
+                    {m.sender === "OPERATOR" && <div className="mb-0.5 text-xs font-semibold text-emerald-500">TargetTrace team</div>}
                     {m.body}
                   </div>
                 </div>
@@ -170,11 +174,11 @@ export default function ChatWidget() {
               onChange={(e) => setInput(e.target.value)}
               placeholder="Type your message…"
               maxLength={2000}
-              className="min-w-0 flex-1 rounded-xl border border-line bg-card px-3.5 py-2.5 text-sm text-fg outline-none placeholder:text-faint focus:border-violet-400"
+              className="min-w-0 flex-1 rounded-xl border border-line bg-card px-3.5 py-2.5 text-sm text-fg outline-none placeholder:text-faint focus:border-brand"
             />
             <button
               disabled={busy || !input.trim()}
-              className="rounded-xl bg-gradient-to-r from-violet-500 to-fuchsia-500 px-4 text-sm font-bold text-white disabled:opacity-40"
+              className="rounded-xl bg-gradient-to-r from-brand to-brand-deep px-4 text-sm font-bold text-on-brand disabled:opacity-40"
             >
               Send
             </button>
@@ -185,7 +189,7 @@ export default function ChatWidget() {
       <button
         onClick={() => setOpen((o) => !o)}
         aria-label={open ? "Close chat" : "Open chat"}
-        className="fixed bottom-5 right-4 z-50 flex items-center gap-2 rounded-full bg-gradient-to-r from-violet-500 to-fuchsia-500 px-5 py-3 font-bold text-white shadow-xl shadow-fuchsia-500/30 transition hover:scale-105"
+        className="fixed bottom-5 right-4 z-50 flex items-center gap-2 rounded-full bg-gradient-to-r from-brand to-brand-deep px-5 py-3 font-bold text-on-brand shadow-xl shadow-brand/30 transition hover:scale-105"
       >
         {open ? "✕ Close" : "💬 Chat with us"}
       </button>

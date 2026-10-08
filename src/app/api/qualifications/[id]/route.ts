@@ -3,7 +3,7 @@ import { db } from "@/lib/db";
 import { getCurrentUser } from "@/lib/auth/user";
 import { readQualificationFile } from "@/lib/uploads";
 
-// Only the worker who uploaded a file, or BuildLink staff, can open it.
+// Only the worker who uploaded a file, or TargetTrace staff, can open it.
 export async function GET(_req: Request, ctx: { params: Promise<{ id: string }> }) {
   const { id } = await ctx.params;
   const user = await getCurrentUser();

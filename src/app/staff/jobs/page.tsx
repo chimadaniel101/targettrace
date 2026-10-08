@@ -34,7 +34,7 @@ export default async function StaffJobs() {
                   <div className="text-xs text-faint">{when(j.createdAt)} · {j.status}</div>
                 </div>
                 {j.conversation && (
-                  <Link href={`/staff/chats/${j.conversation.id}`} className="font-semibold text-violet-500 hover:underline">Open chat →</Link>
+                  <Link href={`/staff/chats/${j.conversation.id}`} className="font-semibold text-brand-text hover:underline">Open chat →</Link>
                 )}
               </div>
               <p className="mt-3 line-clamp-3 whitespace-pre-wrap text-muted">{j.description}</p>

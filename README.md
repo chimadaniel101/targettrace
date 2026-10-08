@@ -1,4 +1,4 @@
-# BuildLink
+# TargetTrace
 
 A marketplace that connects customers with verified construction workers (plumbers, electricians, engineers, masons and more) in Nigeria. A 24/7 chat assistant takes the customer's request and matches them with available workers; a human operator can take over the same conversation.
 
@@ -13,10 +13,11 @@ A marketplace that connects customers with verified construction workers (plumbe
 
 - Forgot-password by email: one-time links (60 minutes, single use, only a hash stored), the same answer whether or not an email has an account, per-address and per-source limits, and a reset signs out every older login
 
+- Email confirmation at sign-up: a one-time 24-hour link is emailed on registration (a button on the page confirms it, so email scanners can't use the link up), with a resend button on the account page; staff can't approve a worker until their email is confirmed, and staff made with `make-admin` count as confirmed
+
 ## Not built yet
 
 - Payments and plan pricing
-- Email confirmation at sign-up
 - Cloud file storage (uploads are saved to `storage/` on the server)
 
 ## Run it locally

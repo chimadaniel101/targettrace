@@ -36,7 +36,7 @@ export default async function StaffChats() {
                   <div className="min-w-0">
                     <div className="flex flex-wrap items-center gap-2">
                       {c.needsHuman && c.status === "ACTIVE" && (
-                        <span className="rounded-full bg-fuchsia-500 px-2.5 py-0.5 text-xs font-bold text-white">Needs a person</span>
+                        <span className="rounded-full bg-brand px-2.5 py-0.5 text-xs font-bold text-on-brand">Needs a person</span>
                       )}
                       {c.mode === "HUMAN" && <span className="rounded-full bg-card-hi px-2.5 py-0.5 text-xs font-semibold">With staff</span>}
                       {c.status === "CLOSED" && <span className="rounded-full bg-card-hi px-2.5 py-0.5 text-xs font-semibold text-faint">Resolved</span>}

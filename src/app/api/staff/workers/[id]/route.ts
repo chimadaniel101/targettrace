@@ -20,10 +20,14 @@ export async function POST(req: Request, ctx: { params: Promise<{ id: string }> 
   if ("error" in auth) return auth.error;
 
   const { id } = await ctx.params;
-  const w = await db.workerProfile.findUnique({ where: { id }, include: { qualifications: { select: { id: true } } } });
+  const w = await db.workerProfile.findUnique({
+    where: { id },
+    include: { qualifications: { select: { id: true } }, user: { select: { emailVerifiedAt: true } } },
+  });
   if (!w) return bad("Worker not found", 404);
 
   if (action === "approve") {
+    if (!w.user.emailVerifiedAt) return bad("This worker hasn't confirmed their email address yet.");
     if (w.qualifications.length === 0) return bad("This worker hasn't uploaded any qualifications yet.");
     await db.workerProfile.update({
       where: { id },

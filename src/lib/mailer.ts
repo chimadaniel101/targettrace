@@ -23,7 +23,7 @@ export async function sendMail(mail: Mail): Promise<{ sent: boolean; via: string
         auth: { user: process.env.SMTP_USER, pass: process.env.SMTP_PASS },
       });
       await transport.sendMail({
-        from: process.env.MAIL_FROM || `BuildLink <${process.env.SMTP_USER}>`,
+        from: process.env.MAIL_FROM || `TargetTrace <${process.env.SMTP_USER}>`,
         to: mail.to,
         subject: mail.subject,
         text: mail.text,

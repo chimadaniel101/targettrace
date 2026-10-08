@@ -45,7 +45,7 @@ export function UploadForm() {
     setBusy(false);
   }
 
-  const field = "rounded-xl border border-line bg-card px-3.5 py-2.5 text-sm text-fg outline-none focus:border-violet-400";
+  const field = "rounded-xl border border-line bg-card px-3.5 py-2.5 text-sm text-fg outline-none focus:border-brand";
   return (
     <form onSubmit={submit} className="space-y-3">
       <div className="grid gap-3 sm:grid-cols-[1fr_1.4fr_auto]">
@@ -58,7 +58,7 @@ export function UploadForm() {
           className={`${field} file:mr-3 file:rounded-lg file:border-0 file:bg-card-hi file:px-3 file:py-1.5 file:text-sm file:font-semibold file:text-fg`}
           aria-label="Document file"
         />
-        <button disabled={busy} className="rounded-xl bg-gradient-to-r from-violet-500 to-fuchsia-500 px-5 py-2.5 text-sm font-bold text-white disabled:opacity-50">
+        <button disabled={busy} className="rounded-xl bg-gradient-to-r from-brand to-brand-deep px-5 py-2.5 text-sm font-bold text-on-brand disabled:opacity-50">
           {busy ? "Uploading…" : "Upload"}
         </button>
       </div>

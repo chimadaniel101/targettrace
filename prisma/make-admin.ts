@@ -31,7 +31,10 @@ async function main() {
 
   const existing = await db.user.findUnique({ where: { email } });
   if (existing) {
-    await db.user.update({ where: { id: existing.id }, data: { role, suspended: false } });
+    await db.user.update({
+      where: { id: existing.id },
+      data: { role, suspended: false, emailVerifiedAt: existing.emailVerifiedAt ?? new Date() },
+    });
     console.log(`${email} is now ${role}. Sign in with your existing password, then open /staff`);
     return;
   }
@@ -42,7 +45,7 @@ async function main() {
     process.exit(1);
   }
   await db.user.create({
-    data: { email, name: nameArg?.trim() || "BuildLink staff", role, passwordHash: await hash(password) },
+    data: { email, name: nameArg?.trim() || "TargetTrace staff", role, passwordHash: await hash(password), emailVerifiedAt: new Date() },
   });
   console.log(`Created ${role} account for ${email}`);
   if (!process.env.ADMIN_PASSWORD) {

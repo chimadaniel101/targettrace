@@ -3,8 +3,9 @@ import { redirect } from "next/navigation";
 import { getCurrentUser } from "@/lib/auth/user";
 import { planById, priceLabel } from "@/lib/plans";
 import { LogoutButton, UploadForm } from "@/components/DashboardActions";
+import { ResendEmailButton } from "@/components/EmailVerifyActions";
 
-export const metadata = { title: "My account — BuildLink" };
+export const metadata = { title: "My account — TargetTrace" };
 
 type Params = Promise<{ [key: string]: string | string[] | undefined }>;
 const first = (v: string | string[] | undefined) => (Array.isArray(v) ? v[0] : v) ?? "";
@@ -13,7 +14,7 @@ const STATUS: Record<string, { label: string; tone: string; text: string }> = {
   UNVERIFIED: {
     label: "Not verified yet",
     tone: "bg-amber-500/15 text-amber-600 dark:text-amber-400",
-    text: "Upload your qualifications below. Customers can't find you in search until the BuildLink team has verified you.",
+    text: "Upload your qualifications below. Customers can't find you in search until the TargetTrace team has verified you.",
   },
   PENDING: {
     label: "Under review",
@@ -51,7 +52,14 @@ async function Content({ searchParams }: { searchParams: Params }) {
     <div className="space-y-6">
       {first(sp.welcome) && (
         <div className="rounded-2xl border border-emerald-500/30 bg-emerald-500/10 px-5 py-4 text-sm">
-          <strong>Welcome to BuildLink, {user.name.split(" ")[0]}!</strong> Your account is ready.
+          <strong>Welcome to TargetTrace, {user.name.split(" ")[0]}!</strong> Your account is ready.
+        </div>
+      )}
+      {!user.emailVerifiedAt && (
+        <div className="rounded-2xl border border-amber-500/40 bg-amber-500/10 px-5 py-4 text-sm">
+          <strong>Please confirm your email address.</strong> We sent a link to <span className="font-semibold">{user.email}</span>.
+          You can&apos;t be approved until it&apos;s confirmed.
+          <ResendEmailButton />
         </div>
       )}
       {first(sp.upload) === "problems" && (
@@ -75,7 +83,7 @@ async function Content({ searchParams }: { searchParams: Params }) {
           <p className="mt-3 text-sm text-muted">{status.text}</p>
           {w.verificationNote && w.verification !== "VERIFIED" && (
             <div className="mt-4 rounded-xl border border-amber-500/40 bg-amber-500/10 p-3 text-sm">
-              <div className="text-xs font-bold uppercase tracking-wide text-amber-600 dark:text-amber-400">Message from the BuildLink team</div>
+              <div className="text-xs font-bold uppercase tracking-wide text-amber-600 dark:text-amber-400">Message from the TargetTrace team</div>
               <p className="mt-1">{w.verificationNote}</p>
             </div>
           )}
@@ -90,7 +98,7 @@ async function Content({ searchParams }: { searchParams: Params }) {
 
       <section className="rounded-3xl border border-line bg-card p-6">
         <h2 className="text-xl font-black">Your qualifications</h2>
-        <p className="mt-1 text-sm text-muted">Only you and the BuildLink team can open these files.</p>
+        <p className="mt-1 text-sm text-muted">Only you and the TargetTrace team can open these files.</p>
 
         {w.qualifications.length === 0 ? (
           <p className="mt-4 rounded-xl border border-dashed border-line-hi p-4 text-sm text-muted">Nothing uploaded yet.</p>
@@ -102,7 +110,7 @@ async function Content({ searchParams }: { searchParams: Params }) {
                   <div className="truncate font-semibold">{q.label || q.filename}</div>
                   <div className="truncate text-xs text-faint">{q.filename} · {kb(q.size)}</div>
                 </div>
-                <a href={`/api/qualifications/${q.id}`} target="_blank" rel="noreferrer" className="shrink-0 font-semibold text-violet-500 hover:underline">
+                <a href={`/api/qualifications/${q.id}`} target="_blank" rel="noreferrer" className="shrink-0 font-semibold text-brand-text hover:underline">
                   View
                 </a>
               </li>

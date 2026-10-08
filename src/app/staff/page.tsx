@@ -32,7 +32,7 @@ export default async function StaffHome() {
           <Link
             key={c.label}
             href={c.href}
-            className={`rounded-3xl border p-6 transition hover:border-line-hi ${c.hot ? "border-fuchsia-500/50 bg-fuchsia-500/5" : "border-line bg-card"}`}
+            className={`rounded-3xl border p-6 transition hover:border-line-hi ${c.hot ? "border-brand/50 bg-brand/5" : "border-line bg-card"}`}
           >
             <div className="text-4xl font-black">{c.n}</div>
             <div className="mt-2 font-bold">{c.label}</div>

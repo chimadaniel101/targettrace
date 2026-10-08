@@ -129,7 +129,7 @@ export default function Select({ name, options, placeholder = "Choose…", requi
         aria-controls={listId}
         onClick={() => (open ? close() : openList())}
         className={`flex w-full items-center justify-between gap-2 rounded-xl border bg-card px-3.5 py-2.5 text-left text-sm outline-none transition ${
-          open ? "border-violet-400" : "border-line hover:border-line-hi focus:border-violet-400"
+          open ? "border-brand" : "border-line hover:border-line-hi focus:border-brand"
         }`}
       >
         <span className={`flex min-w-0 items-center gap-2 ${selected ? "text-fg" : "text-faint"}`}>
@@ -178,13 +178,13 @@ export default function Select({ name, options, placeholder = "Choose…", requi
                   onMouseEnter={() => setActive(i)}
                   onClick={() => choose(o)}
                   className={`flex cursor-pointer items-center gap-2.5 rounded-xl px-3 py-2.5 text-sm ${
-                    i === active ? "bg-violet-500/15 text-fg" : "text-soft"
+                    i === active ? "bg-brand/15 text-fg" : "text-soft"
                   } ${isSel ? "font-semibold" : ""}`}
                 >
                   {o.icon && <span aria-hidden="true" className="w-5 text-center text-base">{o.icon}</span>}
                   <span className="flex-1 truncate">{o.label}</span>
                   {isSel && (
-                    <svg aria-hidden="true" viewBox="0 0 20 20" className="h-4 w-4 text-violet-500" fill="currentColor">
+                    <svg aria-hidden="true" viewBox="0 0 20 20" className="h-4 w-4 text-brand-text" fill="currentColor">
                       <path d="M16.7 5.3a1 1 0 0 1 0 1.4l-8 8a1 1 0 0 1-1.4 0l-4-4a1 1 0 1 1 1.4-1.4L8 12.6l7.3-7.3a1 1 0 0 1 1.4 0z" />
                     </svg>
                   )}

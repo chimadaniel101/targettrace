@@ -45,15 +45,15 @@ export async function POST(req: Request) {
       const first = user.name.split(" ")[0] || "there";
       await sendMail({
         to: user.email,
-        subject: "Reset your BuildLink password",
+        subject: "Reset your TargetTrace password",
         text:
-          `Hi ${first},\n\nSomeone asked to reset the password for your BuildLink account. ` +
+          `Hi ${first},\n\nSomeone asked to reset the password for your TargetTrace account. ` +
           `Use this link within ${RESET_MINUTES} minutes:\n\n${link}\n\n` +
-          `If this wasn't you, ignore this email. Your password won't change.\n\n- BuildLink`,
+          `If this wasn't you, ignore this email. Your password won't change.\n\n- TargetTrace`,
         html:
           `<p>Hi ${first.replace(/[<>&"]/g, "")},</p>` +
-          `<p>Someone asked to reset the password for your BuildLink account. Use the button below within ${RESET_MINUTES} minutes.</p>` +
-          `<p><a href="${link}" style="background:#7c3aed;color:#fff;padding:12px 20px;border-radius:10px;text-decoration:none;font-weight:bold">Reset my password</a></p>` +
+          `<p>Someone asked to reset the password for your TargetTrace account. Use the button below within ${RESET_MINUTES} minutes.</p>` +
+          `<p><a href="${link}" style="background:#f6ad08;color:#1a1204;padding:12px 20px;border-radius:10px;text-decoration:none;font-weight:bold">Reset my password</a></p>` +
           `<p style="color:#666;font-size:13px">If the button doesn't work, paste this into your browser:<br>${link}</p>` +
           `<p style="color:#666;font-size:13px">If this wasn't you, ignore this email. Your password won't change.</p>`,
       });

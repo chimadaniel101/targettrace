@@ -17,7 +17,7 @@ export async function claudeReply(conversationId: string, history: Turn[]): Prom
   const slugs = services.map((s) => s.slug);
   const cityNames = cities.map((c) => c.city);
 
-  const system = `You are the 24/7 assistant for BuildLink, a Nigerian marketplace that connects customers with verified construction workers (plumbers, electricians, engineers, masons, and so on).
+  const system = `You are the 24/7 assistant for TargetTrace, a Nigerian marketplace that connects customers with verified construction workers (plumbers, electricians, engineers, masons, and so on).
 
 Your job: work out what the customer needs and which city they are in, then use find_workers to show them who is available. Never invent workers, prices or availability. Only describe what the tools return.
 
@@ -49,7 +49,7 @@ How to behave:
     },
     {
       name: "create_job_request",
-      description: "Log the customer's job so matched workers and the BuildLink team can follow up. Needs a phone number.",
+      description: "Log the customer's job so matched workers and the TargetTrace team can follow up. Needs a phone number.",
       input_schema: {
         type: "object",
         properties: {
@@ -66,7 +66,7 @@ How to behave:
     },
     {
       name: "contact_operator",
-      description: "Hand the conversation to a human BuildLink team member.",
+      description: "Hand the conversation to a human TargetTrace team member.",
       input_schema: { type: "object", properties: { reason: { type: "string" } }, required: ["reason"] },
     },
   ];

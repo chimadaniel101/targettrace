@@ -1,6 +1,6 @@
 import Link from "next/link";
 
-export const metadata = { title: "How it works — BuildLink" };
+export const metadata = { title: "How it works — TargetTrace" };
 
 const customer = [
   { t: "Pick your job", d: "Choose a trade and the exact work you need." },
@@ -35,9 +35,9 @@ function Col({ title, items, tone }: { title: string; items: typeof customer; to
 export default function HowItWorks() {
   return (
     <main className="mx-auto w-full max-w-6xl flex-1 px-5 py-14">
-      <h1 className="text-4xl font-black tracking-tight md:text-5xl">How BuildLink works</h1>
+      <h1 className="text-4xl font-black tracking-tight md:text-5xl">How TargetTrace works</h1>
       <div className="mt-10 grid gap-5 md:grid-cols-2">
-        <Col title="For customers" items={customer} tone="bg-violet-500/25 text-violet-700 dark:text-violet-200" />
+        <Col title="For customers" items={customer} tone="bg-brand/20 text-brand-text" />
         <Col title="For workers" items={worker} tone="bg-emerald-500/25 text-emerald-700 dark:text-emerald-200" />
       </div>
       <div className="mt-10 flex gap-3">

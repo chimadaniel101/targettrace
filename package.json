@@ -1,5 +1,5 @@
 {
-  "name": "buildlink",
+  "name": "targettrace",
   "version": "0.1.0",
   "private": true,
   "scripts": {
@@ -7,7 +7,8 @@
     "build": "next build",
     "start": "next start",
     "lint": "eslint",
-    "make-admin": "tsx prisma/make-admin.ts"
+    "make-admin": "tsx prisma/make-admin.ts",
+    "test-email": "tsx scripts/test-email.ts"
   },
   "dependencies": {
     "@anthropic-ai/sdk": "^0.132.1",

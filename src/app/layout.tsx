@@ -16,9 +16,15 @@ const geistMono = Geist_Mono({
 });
 
 export const metadata: Metadata = {
-  title: "BuildLink — Find the right professional for your project",
+  title: "TargetTrace — Find the right professional for your project",
   description:
     "Hire verified plumbers, electricians, masons, architects and more across Nigeria.",
+  // preview card when the site is shared on WhatsApp, Facebook, etc. (the full logo)
+  openGraph: {
+    title: "TargetTrace — Building your vision",
+    description: "Hire verified plumbers, electricians, masons, architects and more across Nigeria.",
+    images: [{ url: "/logo-full.jpg", width: 1254, height: 1254, alt: "TargetTrace" }],
+  },
 };
 
 export default function RootLayout({ children }: LayoutProps<"/">) {

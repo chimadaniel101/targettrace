@@ -2,7 +2,7 @@ import Link from "next/link";
 import { getCatalog } from "@/lib/db";
 import { TASKS, GENERIC } from "@/lib/tasks";
 
-export const metadata = { title: "Services — BuildLink" };
+export const metadata = { title: "Services — TargetTrace" };
 
 export default async function Services() {
   const { services } = await getCatalog();
@@ -17,13 +17,13 @@ export default async function Services() {
           <Link
             key={s.id}
             href={`/find?service=${s.slug}`}
-            className="group rounded-3xl border border-line bg-card p-6 transition hover:border-violet-400/40"
+            className="group rounded-3xl border border-line bg-card p-6 transition hover:border-brand/50"
           >
             <h2 className="text-xl font-bold">{s.name}</h2>
             <p className="mt-2 text-sm text-muted">
               {(TASKS[s.slug] ?? GENERIC).slice(0, 4).join(" · ")}
             </p>
-            <span className="mt-4 inline-block text-sm font-semibold text-violet-600 dark:text-violet-300 group-hover:translate-x-1 transition">
+            <span className="mt-4 inline-block text-sm font-semibold text-brand-text group-hover:translate-x-1 transition">
               Find {s.name.toLowerCase()}s →
             </span>
           </Link>

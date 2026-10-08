@@ -64,7 +64,7 @@ export default function StaffChatPanel({ chatId, initial, initialState }: { chat
     <div className="flex h-[min(640px,70vh)] flex-col overflow-hidden rounded-3xl border border-line bg-card">
       <div className="flex flex-wrap items-center justify-between gap-2 border-b border-line px-5 py-3 text-sm">
         <div className="flex items-center gap-2">
-          {state.needsHuman && state.status === "ACTIVE" && <span className="rounded-full bg-fuchsia-500 px-2.5 py-0.5 text-xs font-bold text-white">Needs a person</span>}
+          {state.needsHuman && state.status === "ACTIVE" && <span className="rounded-full bg-brand px-2.5 py-0.5 text-xs font-bold text-on-brand">Needs a person</span>}
           <span className="font-semibold">{state.mode === "HUMAN" ? "Staff are handling this chat" : "The assistant is handling this chat"}</span>
           {state.status === "CLOSED" && <span className="text-faint">· Resolved</span>}
         </div>
@@ -88,13 +88,13 @@ export default function StaffChatPanel({ chatId, initial, initialState }: { chat
             <div
               className={`max-w-[80%] whitespace-pre-wrap rounded-2xl px-4 py-2.5 text-sm ${
                 m.sender === "OPERATOR"
-                  ? "rounded-br-sm bg-gradient-to-r from-violet-500 to-fuchsia-500 text-white"
+                  ? "rounded-br-sm bg-gradient-to-r from-brand to-brand-deep text-on-brand"
                   : m.sender === "BOT"
                     ? "rounded-bl-sm border border-dashed border-line-hi text-muted"
                     : "rounded-bl-sm bg-card-hi text-fg"
               }`}
             >
-              <div className={`mb-0.5 text-[11px] font-semibold uppercase tracking-wide ${m.sender === "OPERATOR" ? "text-white/80" : "text-faint"}`}>
+              <div className={`mb-0.5 text-[11px] font-semibold uppercase tracking-wide ${m.sender === "OPERATOR" ? "text-on-brand/70" : "text-faint"}`}>
                 {LABEL[m.sender]} · {time(m.at)}
               </div>
               {m.body}
@@ -125,9 +125,9 @@ export default function StaffChatPanel({ chatId, initial, initialState }: { chat
             rows={2}
             maxLength={2000}
             placeholder="Reply to the customer… (Enter to send, Shift+Enter for a new line)"
-            className="min-w-0 flex-1 resize-none rounded-xl border border-line bg-bg px-3.5 py-2.5 text-sm text-fg outline-none placeholder:text-faint focus:border-violet-400"
+            className="min-w-0 flex-1 resize-none rounded-xl border border-line bg-bg px-3.5 py-2.5 text-sm text-fg outline-none placeholder:text-faint focus:border-brand"
           />
-          <button disabled={busy || !text.trim()} className="rounded-xl bg-gradient-to-r from-violet-500 to-fuchsia-500 px-5 text-sm font-bold text-white disabled:opacity-40">
+          <button disabled={busy || !text.trim()} className="rounded-xl bg-gradient-to-r from-brand to-brand-deep px-5 text-sm font-bold text-on-brand disabled:opacity-40">
             Send
           </button>
         </div>

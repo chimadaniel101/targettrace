@@ -24,7 +24,7 @@ export default async function StaffWorker({ params }: { params: Promise<{ id: st
 
   const rows: [string, string][] = [
     ["Name", w.user.name],
-    ["Email", w.user.email],
+    ["Email", `${w.user.email} (${w.user.emailVerifiedAt ? "confirmed" : "NOT confirmed"})`],
     ["Phone", w.user.phone ?? "–"],
     ["Trade", w.service.name],
     ["City", w.location.city],
@@ -78,7 +78,7 @@ export default async function StaffWorker({ params }: { params: Promise<{ id: st
                     <div className="truncate font-semibold">{q.label || q.filename}</div>
                     <div className="truncate text-xs text-faint">{q.filename} · {kb(q.size)} · {when(q.createdAt)}</div>
                   </div>
-                  <a href={`/api/qualifications/${q.id}`} target="_blank" rel="noreferrer" className="shrink-0 font-semibold text-violet-500 hover:underline">
+                  <a href={`/api/qualifications/${q.id}`} target="_blank" rel="noreferrer" className="shrink-0 font-semibold text-brand-text hover:underline">
                     Open
                   </a>
                 </li>
@@ -103,6 +103,7 @@ export default async function StaffWorker({ params }: { params: Promise<{ id: st
           suspended={w.user.suspended}
           isAdmin={staff.role === "ADMIN"}
           fileCount={w.qualifications.length}
+          emailVerified={!!w.user.emailVerifiedAt}
         />
       </section>
     </div>

@@ -5,10 +5,10 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 
 const input =
-  "w-full rounded-xl border border-line bg-card px-3.5 py-2.5 text-sm text-fg outline-none placeholder:text-faint focus:border-violet-400";
+  "w-full rounded-xl border border-line bg-card px-3.5 py-2.5 text-sm text-fg outline-none placeholder:text-faint focus:border-brand";
 const label = "mb-1.5 block text-sm font-semibold";
 const btn =
-  "w-full rounded-xl bg-gradient-to-r from-violet-500 to-fuchsia-500 px-5 py-3 font-bold text-white transition hover:opacity-90 disabled:opacity-50";
+  "w-full rounded-xl bg-gradient-to-r from-brand to-brand-deep px-5 py-3 font-bold text-on-brand transition hover:opacity-90 disabled:opacity-50";
 
 export function ForgotForm() {
   const [busy, setBusy] = useState(false);
@@ -40,10 +40,10 @@ export function ForgotForm() {
       <div className="space-y-4 rounded-3xl border border-line bg-card p-6">
         <h1 className="text-2xl font-black">Check your email</h1>
         <p className="text-sm text-muted">
-          If <strong className="text-fg">{sentTo}</strong> has a BuildLink account, we&apos;ve sent a link to reset the password. It works for 60 minutes and can only be used once.
+          If <strong className="text-fg">{sentTo}</strong> has a TargetTrace account, we&apos;ve sent a link to reset the password. It works for 60 minutes and can only be used once.
         </p>
         <p className="text-sm text-muted">Nothing arrived? Check your spam folder, or try again in a few minutes.</p>
-        <Link href="/signin" className="inline-block text-sm font-semibold text-violet-500 hover:underline">← Back to sign in</Link>
+        <Link href="/signin" className="inline-block text-sm font-semibold text-brand-text hover:underline">← Back to sign in</Link>
       </div>
     );
   }

@@ -1,14 +1,14 @@
 import Link from "next/link";
 import { PLANS, priceLabel } from "@/lib/plans";
 
-export const metadata = { title: "For workers — BuildLink" };
+export const metadata = { title: "For workers — TargetTrace" };
 
 export default function ForWorkers() {
   return (
     <main className="mx-auto w-full max-w-6xl flex-1 px-5 py-14">
       <h1 className="max-w-2xl text-4xl font-black tracking-tight md:text-6xl">
         Looking for jobs?{" "}
-        <span className="bg-gradient-to-r from-violet-400 to-orange-300 bg-clip-text text-transparent">Get found.</span>
+        <span className="bg-gradient-to-r from-brand-text to-brand-text-2 bg-clip-text text-transparent">Get found.</span>
       </h1>
       <p className="mt-4 max-w-xl text-lg text-muted">
         Register your work, show your qualifications, and let customers come to you. Pick the plan that fits you.
@@ -19,11 +19,11 @@ export default function ForWorkers() {
           <div
             key={p.id}
             className={`relative flex flex-col rounded-3xl border p-7 ${
-              p.highlight ? "border-violet-400/60 bg-card-hi shadow-xl shadow-violet-500/10" : "border-line bg-card"
+              p.highlight ? "border-brand bg-card-hi shadow-xl shadow-brand/10" : "border-line bg-card"
             }`}
           >
             {p.highlight && (
-              <span className="absolute -top-3 left-7 rounded-full bg-gradient-to-r from-violet-500 to-fuchsia-500 px-3 py-1 text-xs font-bold text-white">
+              <span className="absolute -top-3 left-7 rounded-full bg-gradient-to-r from-brand to-brand-deep px-3 py-1 text-xs font-bold text-on-brand">
                 Most popular
               </span>
             )}
@@ -48,7 +48,7 @@ export default function ForWorkers() {
               href={`/signin?mode=register&plan=${p.id.toLowerCase()}`}
               className={`mt-8 rounded-xl px-5 py-3 text-center font-bold transition ${
                 p.highlight
-                  ? "bg-gradient-to-r from-violet-500 to-fuchsia-500 text-white hover:opacity-90"
+                  ? "bg-gradient-to-r from-brand to-brand-deep text-on-brand hover:opacity-90"
                   : "border border-line-hi hover:bg-card-hi"
               }`}
             >

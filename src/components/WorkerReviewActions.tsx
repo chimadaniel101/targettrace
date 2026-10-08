@@ -3,9 +3,9 @@
 import { useState } from "react";
 import { useRouter } from "next/navigation";
 
-type Props = { workerId: string; verification: string; suspended: boolean; isAdmin: boolean; fileCount: number };
+type Props = { workerId: string; verification: string; suspended: boolean; isAdmin: boolean; fileCount: number; emailVerified: boolean };
 
-export default function WorkerReviewActions({ workerId, verification, suspended, isAdmin, fileCount }: Props) {
+export default function WorkerReviewActions({ workerId, verification, suspended, isAdmin, fileCount, emailVerified }: Props) {
   const router = useRouter();
   const [note, setNote] = useState("");
   const [busy, setBusy] = useState(false);
@@ -48,17 +48,17 @@ export default function WorkerReviewActions({ workerId, verification, suspended,
           rows={3}
           maxLength={500}
           placeholder="e.g. The certificate photo is blurry. Please upload a clearer copy."
-          className="w-full rounded-xl border border-line bg-card px-3.5 py-2.5 text-sm text-fg outline-none placeholder:text-faint focus:border-violet-400"
+          className="w-full rounded-xl border border-line bg-card px-3.5 py-2.5 text-sm text-fg outline-none placeholder:text-faint focus:border-brand"
         />
       </div>
 
       <div className="flex flex-wrap gap-3">
         {verification !== "VERIFIED" && (
           <button
-            disabled={busy || fileCount === 0}
+            disabled={busy || fileCount === 0 || !emailVerified}
             onClick={() => act("approve", "Approve this worker? They will appear in customer search straight away.")}
             className={`${btn} bg-emerald-600 text-white hover:bg-emerald-500`}
-            title={fileCount === 0 ? "No documents uploaded yet" : undefined}
+            title={!emailVerified ? "Email not confirmed yet" : fileCount === 0 ? "No documents uploaded yet" : undefined}
           >
             ✓ Approve
           </button>
@@ -90,7 +90,10 @@ export default function WorkerReviewActions({ workerId, verification, suspended,
           </button>
         )}
       </div>
-      {fileCount === 0 && verification !== "VERIFIED" && (
+      {verification !== "VERIFIED" && !emailVerified && (
+        <p className="text-xs text-amber-500">Approval is disabled until the worker confirms their email address.</p>
+      )}
+      {verification !== "VERIFIED" && emailVerified && fileCount === 0 && (
         <p className="text-xs text-amber-500">Approval is disabled until the worker uploads at least one document.</p>
       )}
       {msg && <p role="status" className={`text-sm ${msg.ok ? "text-emerald-500" : "text-red-500"}`}>{msg.text}</p>}
