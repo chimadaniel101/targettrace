@@ -1,0 +1,249 @@
+"use client";
+
+import { useState } from "react";
+import { useRouter } from "next/navigation";
+import { PLANS } from "@/lib/plans";
+import { SERVICE_ICONS } from "@/lib/icons";
+import Select from "./Select";
+
+type Props = {
+  services: { slug: string; name: string }[];
+  cities: string[];
+  initialMode: "signin" | "register";
+  initialPlan: string;
+};
+
+const input =
+  "w-full rounded-xl border border-line bg-card px-3.5 py-2.5 text-sm text-fg outline-none placeholder:text-faint focus:border-violet-400";
+const label = "mb-1.5 block text-sm font-semibold";
+const btn =
+  "w-full rounded-xl bg-gradient-to-r from-violet-500 to-fuchsia-500 px-5 py-3 font-bold text-white transition hover:opacity-90 disabled:opacity-50";
+
+export default function AuthForms({ services, cities, initialMode, initialPlan }: Props) {
+  const [mode, setMode] = useState(initialMode);
+  return (
+    <div className="mx-auto w-full max-w-2xl">
+      <div className="mb-6 grid grid-cols-2 gap-1 rounded-2xl border border-line bg-card p-1 text-sm font-semibold">
+        {(["signin", "register"] as const).map((m) => (
+          <button
+            key={m}
+            onClick={() => setMode(m)}
+            className={`rounded-xl px-4 py-2.5 transition ${mode === m ? "bg-fg text-bg" : "text-muted hover:text-fg"}`}
+          >
+            {m === "signin" ? "Sign in" : "Register as a worker"}
+          </button>
+        ))}
+      </div>
+      {mode === "signin" ? <SignIn /> : <Register services={services} cities={cities} initialPlan={initialPlan} />}
+    </div>
+  );
+}
+
+function SignIn() {
+  const router = useRouter();
+  const [error, setError] = useState("");
+  const [busy, setBusy] = useState(false);
+
+  async function submit(e: React.FormEvent<HTMLFormElement>) {
+    e.preventDefault();
+    setBusy(true);
+    setError("");
+    const f = new FormData(e.currentTarget);
+    try {
+      const res = await fetch("/api/login", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ email: f.get("email"), password: f.get("password") }),
+      });
+      const d = await res.json();
+      if (!res.ok) setError(d.error ?? "Could not sign in.");
+      else router.push("/dashboard");
+    } catch {
+      setError("Could not connect. Please try again.");
+    }
+    setBusy(false);
+  }
+
+  return (
+    <form onSubmit={submit} className="space-y-4 rounded-3xl border border-line bg-card p-6">
+      <h1 className="text-2xl font-black">Welcome back</h1>
+      <div>
+        <label className={label} htmlFor="email">Email</label>
+        <input id="email" name="email" type="email" autoComplete="email" required className={input} />
+      </div>
+      <div>
+        <label className={label} htmlFor="password">Password</label>
+        <input id="password" name="password" type="password" autoComplete="current-password" required className={input} />
+      </div>
+      {error && <p role="alert" className="rounded-xl bg-red-500/10 px-3.5 py-2.5 text-sm text-red-500">{error}</p>}
+      <button disabled={busy} className={btn}>{busy ? "Signing in…" : "Sign in"}</button>
+    </form>
+  );
+}
+
+function Register({ services, cities, initialPlan }: Pick<Props, "services" | "cities"> & { initialPlan: string }) {
+  const router = useRouter();
+  const [plan, setPlan] = useState(PLANS.some((p) => p.id.toLowerCase() === initialPlan) ? initialPlan.toUpperCase() : "FREE");
+  const [rows, setRows] = useState([0]);
+  const [error, setError] = useState("");
+  const [notes, setNotes] = useState<string[]>([]);
+  const [busy, setBusy] = useState(false);
+
+  async function submit(e: React.FormEvent<HTMLFormElement>) {
+    e.preventDefault();
+    setBusy(true);
+    setError("");
+    const raw = new FormData(e.currentTarget);
+    // keep only real uploads; empty file inputs are skipped
+    const form = new FormData();
+    for (const [k, v] of raw.entries()) {
+      if (k === "files" && v instanceof File && v.size === 0) continue;
+      form.append(k, v);
+    }
+    form.set("plan", plan);
+    try {
+      const res = await fetch("/api/register", { method: "POST", body: form });
+      const d = await res.json();
+      if (!res.ok) {
+        setError(d.error ?? "Could not create your account.");
+        window.scrollTo({ top: 0, behavior: "smooth" });
+      } else {
+        if (d.problems?.length) setNotes(d.problems);
+        router.push(d.problems?.length ? "/dashboard?upload=problems" : "/dashboard?welcome=1");
+      }
+    } catch {
+      setError("Could not connect. Please try again.");
+    }
+    setBusy(false);
+  }
+
+  const isBusiness = plan === "BUSINESS";
+
+  return (
+    <form onSubmit={submit} className="space-y-8">
+      {error && <p role="alert" className="rounded-xl bg-red-500/10 px-4 py-3 text-sm text-red-500">{error}</p>}
+      {notes.length > 0 && <p className="text-sm text-amber-500">{notes.join(" ")}</p>}
+
+      <section className="rounded-3xl border border-line bg-card p-6">
+        <h2 className="text-xl font-black">1. Choose your plan</h2>
+        <div className="mt-4 grid gap-3 sm:grid-cols-3">
+          {PLANS.map((p) => (
+            <button
+              type="button"
+              key={p.id}
+              onClick={() => setPlan(p.id)}
+              aria-pressed={plan === p.id}
+              className={`rounded-2xl border p-4 text-left transition ${
+                plan === p.id ? "border-violet-400 bg-violet-500/10" : "border-line hover:border-line-hi"
+              }`}
+            >
+              <div className="font-bold">{p.name}</div>
+              <div className="mt-1 text-xs text-muted">{p.tagline}</div>
+              <div className="mt-2 text-xs font-semibold text-faint">{p.price === 0 ? "Free" : "Pricing coming soon"}</div>
+            </button>
+          ))}
+        </div>
+      </section>
+
+      <section className="space-y-4 rounded-3xl border border-line bg-card p-6">
+        <h2 className="text-xl font-black">2. Your account</h2>
+        <div className="grid gap-4 sm:grid-cols-2">
+          <div>
+            <label className={label} htmlFor="name">Full name</label>
+            <input id="name" name="name" autoComplete="name" required maxLength={100} className={input} />
+          </div>
+          <div>
+            <label className={label} htmlFor="phone">Phone number</label>
+            <input id="phone" name="phone" type="tel" autoComplete="tel" required placeholder="0803 123 4567" className={input} />
+          </div>
+          <div>
+            <label className={label} htmlFor="reg-email">Email</label>
+            <input id="reg-email" name="email" type="email" autoComplete="email" required className={input} />
+          </div>
+          <div>
+            <label className={label} htmlFor="reg-password">Password</label>
+            <input id="reg-password" name="password" type="password" autoComplete="new-password" required minLength={8} placeholder="At least 8 characters" className={input} />
+          </div>
+        </div>
+      </section>
+
+      <section className="space-y-4 rounded-3xl border border-line bg-card p-6">
+        <h2 className="text-xl font-black">3. Your work</h2>
+        <div className="grid gap-4 sm:grid-cols-2">
+          <div>
+            <label className={label} htmlFor="service">Your trade</label>
+            <Select
+              id="service"
+              name="service"
+              required
+              placeholder="Choose your trade"
+              searchable
+              options={services.map((s) => ({ value: s.slug, label: s.name, icon: SERVICE_ICONS[s.slug] ?? "🔧" }))}
+            />
+          </div>
+          <div>
+            <label className={label} htmlFor="city">City you work in</label>
+            <Select
+              id="city"
+              name="city"
+              required
+              placeholder="Choose your city"
+              options={cities.map((c) => ({ value: c, label: c, icon: "📍" }))}
+            />
+          </div>
+          <div>
+            <label className={label} htmlFor="yearsExp">Years of experience</label>
+            <input id="yearsExp" name="yearsExp" type="number" min={0} max={60} defaultValue={0} className={input} />
+          </div>
+          <div>
+            <label className={label} htmlFor="priceFrom">Typical starting price (₦)</label>
+            <input id="priceFrom" name="priceFrom" inputMode="numeric" placeholder="e.g. 20000" className={input} />
+          </div>
+          {isBusiness && (
+            <>
+              <div>
+                <label className={label} htmlFor="businessName">Business name</label>
+                <input id="businessName" name="businessName" required maxLength={120} className={input} />
+              </div>
+              <div>
+                <label className={label} htmlFor="rcNumber">Company registration no. (CAC)</label>
+                <input id="rcNumber" name="rcNumber" maxLength={40} placeholder="RC 1234567" className={input} />
+              </div>
+            </>
+          )}
+        </div>
+        <div>
+          <label className={label} htmlFor="bio">About your work</label>
+          <textarea id="bio" name="bio" rows={3} maxLength={1000} placeholder="What you do, the kind of jobs you take on…" className={input} />
+        </div>
+      </section>
+
+      <section className="space-y-4 rounded-3xl border border-line bg-card p-6">
+        <div>
+          <h2 className="text-xl font-black">4. Your qualifications</h2>
+          <p className="mt-1 text-sm text-muted">
+            Certificates, licences, ID or photos of past work. PDF, JPG or PNG, up to 5 MB each. Only you and the BuildLink team can see them. You can also add them later.
+          </p>
+        </div>
+        {rows.map((r) => (
+          <div key={r} className="grid gap-3 sm:grid-cols-[1fr_1.4fr]">
+            <input name="label" placeholder="What is it? e.g. COREN certificate" maxLength={80} className={input} aria-label="Document label" />
+            <input name="files" type="file" accept=".pdf,.png,.jpg,.jpeg,application/pdf,image/png,image/jpeg" className={`${input} file:mr-3 file:rounded-lg file:border-0 file:bg-card-hi file:px-3 file:py-1.5 file:text-sm file:font-semibold file:text-fg`} aria-label="Document file" />
+          </div>
+        ))}
+        {rows.length < 5 && (
+          <button type="button" onClick={() => setRows((r) => [...r, r.length])} className="text-sm font-semibold text-violet-500 hover:underline">
+            + Add another document
+          </button>
+        )}
+        <p className="text-xs text-faint">
+          {plan === "FREE"
+            ? "The Free plan lets you upload qualifications at no cost."
+            : "Pricing for this plan hasn't been set yet, so you can register and upload now. You'll be told before any charge."}
+        </p>
+      </section>
+
+      <button disabled={busy} className={btn}>{busy ? "Creating your account…" : "Create my account"}</button>
+    </form>
+  );
+}

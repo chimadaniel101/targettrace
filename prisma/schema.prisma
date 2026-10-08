@@ -1,0 +1,163 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+// SQLite for local dev (no install needed). Switch provider to "postgresql"
+// and change DATABASE_URL when deploying. Enums are plain strings for that reason.
+datasource db {
+  provider = "sqlite"
+  url      = env("DATABASE_URL")
+}
+
+// role: CUSTOMER | WORKER | OPERATOR | ADMIN
+model User {
+  id           String   @id @default(cuid())
+  email        String   @unique
+  passwordHash String
+  name         String
+  phone        String?
+  role         String   @default("CUSTOMER")
+  suspended    Boolean  @default(false)
+  createdAt    DateTime @default(now())
+
+  workerProfile WorkerProfile?
+  jobs          JobRequest[]    @relation("CustomerJobs")
+  conversations Conversation[]  @relation("CustomerConversations")
+  reviews       Review[]        @relation("ReviewAuthor")
+}
+
+model Service {
+  id      String @id @default(cuid())
+  slug    String @unique
+  name    String
+  workers WorkerProfile[]
+  jobs    JobRequest[]
+}
+
+model Location {
+  id      String @id @default(cuid())
+  country String @default("Nigeria")
+  city    String
+  workers WorkerProfile[]
+  jobs    JobRequest[]
+
+  @@unique([country, city])
+}
+
+// verification: UNVERIFIED | PENDING | VERIFIED
+model WorkerProfile {
+  id            String   @id @default(cuid())
+  userId        String   @unique
+  user          User     @relation(fields: [userId], references: [id])
+  businessName  String?
+  bio           String   @default("")
+  serviceId     String
+  service       Service  @relation(fields: [serviceId], references: [id])
+  locationId    String
+  location      Location @relation(fields: [locationId], references: [id])
+  yearsExp      Int      @default(0)
+  priceFrom     Int? // NGN, typical starting price
+  available     Boolean  @default(true)
+  // plan: FREE | PROFESSIONAL (single-person business) | BUSINESS (registered company). See src/lib/plans.ts
+  plan          String   @default("FREE")
+  verification  String   @default("UNVERIFIED")
+  ratingAvg     Float    @default(0)
+  ratingCount   Int      @default(0)
+  createdAt     DateTime @default(now())
+
+  rcNumber      String? // company registration number (CAC), BUSINESS plan
+
+  matches        JobMatch[]
+  reviews        Review[]
+  qualifications Qualification[]
+}
+
+// Uploaded certificates / proof of work. Files live in storage/ (never public); reviewed by operators.
+model Qualification {
+  id         String        @id @default(cuid())
+  workerId   String
+  worker     WorkerProfile @relation(fields: [workerId], references: [id])
+  label      String        @default("")
+  filename   String // original name, display only
+  storedName String // random name on disk
+  mime       String
+  size       Int
+  createdAt  DateTime      @default(now())
+}
+
+// status: OPEN | MATCHED | IN_PROGRESS | COMPLETED | CANCELLED
+model JobRequest {
+  id          String   @id @default(cuid())
+  customerId  String?
+  customer    User?    @relation("CustomerJobs", fields: [customerId], references: [id])
+  serviceId   String
+  service     Service  @relation(fields: [serviceId], references: [id])
+  locationId  String
+  location    Location @relation(fields: [locationId], references: [id])
+  title       String
+  description String
+  budget      Int?
+  timeframe   String?
+  contactName  String?
+  contactPhone String?
+  status      String   @default("OPEN")
+  createdAt   DateTime @default(now())
+
+  matches      JobMatch[]
+  conversation Conversation?
+}
+
+// status: PROPOSED | ACCEPTED | DECLINED
+model JobMatch {
+  id        String        @id @default(cuid())
+  jobId     String
+  job       JobRequest    @relation(fields: [jobId], references: [id])
+  workerId  String
+  worker    WorkerProfile @relation(fields: [workerId], references: [id])
+  status    String        @default("PROPOSED")
+  quote     Int?
+  createdAt DateTime      @default(now())
+
+  @@unique([jobId, workerId])
+}
+
+model Review {
+  id        String        @id @default(cuid())
+  workerId  String
+  worker    WorkerProfile @relation(fields: [workerId], references: [id])
+  authorId  String
+  author    User          @relation("ReviewAuthor", fields: [authorId], references: [id])
+  rating    Int
+  comment   String        @default("")
+  createdAt DateTime      @default(now())
+}
+
+// mode: BOT | HUMAN. Operator takeover flips mode to HUMAN on the SAME conversation.
+// status: ACTIVE | CLOSED
+model Conversation {
+  id         String      @id @default(cuid())
+  customerId String?
+  customer   User?       @relation("CustomerConversations", fields: [customerId], references: [id])
+  jobId      String?     @unique
+  job        JobRequest? @relation(fields: [jobId], references: [id])
+  mode       String      @default("BOT")
+  status     String      @default("ACTIVE")
+  needsHuman Boolean     @default(false)
+  operatorId String?
+  createdAt  DateTime    @default(now())
+  updatedAt  DateTime    @updatedAt
+
+  messages Message[]
+}
+
+// sender: CUSTOMER | BOT | OPERATOR
+model Message {
+  id             String       @id @default(cuid())
+  conversationId String
+  conversation   Conversation @relation(fields: [conversationId], references: [id])
+  sender         String
+  body           String
+  createdAt      DateTime     @default(now())
+
+  @@index([conversationId, createdAt])
+}

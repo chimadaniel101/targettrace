@@ -1,0 +1,124 @@
+import { Suspense } from "react";
+import { redirect } from "next/navigation";
+import { getCurrentUser } from "@/lib/auth/user";
+import { planById, priceLabel } from "@/lib/plans";
+import { LogoutButton, UploadForm } from "@/components/DashboardActions";
+
+export const metadata = { title: "My account — BuildLink" };
+
+type Params = Promise<{ [key: string]: string | string[] | undefined }>;
+const first = (v: string | string[] | undefined) => (Array.isArray(v) ? v[0] : v) ?? "";
+
+const STATUS: Record<string, { label: string; tone: string; text: string }> = {
+  UNVERIFIED: {
+    label: "Not verified yet",
+    tone: "bg-amber-500/15 text-amber-600 dark:text-amber-400",
+    text: "Upload your qualifications below. Customers can't find you in search until the BuildLink team has verified you.",
+  },
+  PENDING: {
+    label: "Under review",
+    tone: "bg-sky-500/15 text-sky-600 dark:text-sky-400",
+    text: "Thanks! We're reviewing your documents. You'll appear in search as soon as you're approved. You can still add more files.",
+  },
+  VERIFIED: {
+    label: "Verified",
+    tone: "bg-emerald-500/15 text-emerald-600 dark:text-emerald-400",
+    text: "You're verified. Customers in your city can find you.",
+  },
+};
+
+const kb = (n: number) => (n > 1024 * 1024 ? `${(n / 1024 / 1024).toFixed(1)} MB` : `${Math.max(1, Math.round(n / 1024))} KB`);
+
+async function Content({ searchParams }: { searchParams: Params }) {
+  const [user, sp] = await Promise.all([getCurrentUser(), searchParams]);
+  if (!user) redirect("/signin");
+  const w = user.workerProfile;
+
+  if (!w) {
+    return (
+      <div className="rounded-3xl border border-line bg-card p-8">
+        <h1 className="text-2xl font-black">Hi {user.name}</h1>
+        <p className="mt-2 text-muted">This account has no worker profile.</p>
+        <div className="mt-5"><LogoutButton /></div>
+      </div>
+    );
+  }
+
+  const plan = planById(w.plan);
+  const status = STATUS[w.verification] ?? STATUS.UNVERIFIED;
+
+  return (
+    <div className="space-y-6">
+      {first(sp.welcome) && (
+        <div className="rounded-2xl border border-emerald-500/30 bg-emerald-500/10 px-5 py-4 text-sm">
+          <strong>Welcome to BuildLink, {user.name.split(" ")[0]}!</strong> Your account is ready.
+        </div>
+      )}
+      {first(sp.upload) === "problems" && (
+        <div className="rounded-2xl border border-amber-500/30 bg-amber-500/10 px-5 py-4 text-sm">
+          Your account was created, but some files couldn&apos;t be uploaded (PDF, JPG or PNG up to 5 MB only). Please add them below.
+        </div>
+      )}
+
+      <div className="flex flex-wrap items-start justify-between gap-4">
+        <div>
+          <h1 className="text-3xl font-black tracking-tight">{w.businessName || user.name}</h1>
+          <p className="mt-1 text-muted">{w.service.name} · {w.location.city} · {w.yearsExp} yrs experience</p>
+        </div>
+        <LogoutButton />
+      </div>
+
+      <div className="grid gap-4 md:grid-cols-2">
+        <div className="rounded-3xl border border-line bg-card p-6">
+          <div className="text-sm font-semibold text-faint">Verification</div>
+          <span className={`mt-2 inline-block rounded-full px-3 py-1 text-sm font-bold ${status.tone}`}>{status.label}</span>
+          <p className="mt-3 text-sm text-muted">{status.text}</p>
+        </div>
+        <div className="rounded-3xl border border-line bg-card p-6">
+          <div className="text-sm font-semibold text-faint">Your plan</div>
+          <div className="mt-2 text-xl font-black">{plan.name}</div>
+          <p className="text-sm text-muted">{plan.tagline}</p>
+          <p className="mt-2 text-xs text-faint">{priceLabel(plan)}</p>
+        </div>
+      </div>
+
+      <section className="rounded-3xl border border-line bg-card p-6">
+        <h2 className="text-xl font-black">Your qualifications</h2>
+        <p className="mt-1 text-sm text-muted">Only you and the BuildLink team can open these files.</p>
+
+        {w.qualifications.length === 0 ? (
+          <p className="mt-4 rounded-xl border border-dashed border-line-hi p-4 text-sm text-muted">Nothing uploaded yet.</p>
+        ) : (
+          <ul className="mt-4 divide-y divide-line rounded-xl border border-line">
+            {w.qualifications.map((q) => (
+              <li key={q.id} className="flex items-center justify-between gap-3 px-4 py-3 text-sm">
+                <div className="min-w-0">
+                  <div className="truncate font-semibold">{q.label || q.filename}</div>
+                  <div className="truncate text-xs text-faint">{q.filename} · {kb(q.size)}</div>
+                </div>
+                <a href={`/api/qualifications/${q.id}`} target="_blank" rel="noreferrer" className="shrink-0 font-semibold text-violet-500 hover:underline">
+                  View
+                </a>
+              </li>
+            ))}
+          </ul>
+        )}
+
+        <div className="mt-5 border-t border-line pt-5">
+          <h3 className="mb-3 text-sm font-bold">Add a document</h3>
+          <UploadForm />
+        </div>
+      </section>
+    </div>
+  );
+}
+
+export default function Dashboard({ searchParams }: { searchParams: Params }) {
+  return (
+    <main className="mx-auto w-full max-w-3xl flex-1 px-5 py-12">
+      <Suspense fallback={<p className="text-muted">Loading your account…</p>}>
+        <Content searchParams={searchParams} />
+      </Suspense>
+    </main>
+  );
+}
