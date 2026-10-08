@@ -5,7 +5,8 @@ import {
 } from "./actions";
 import type { BotReply } from "./rules";
 
-const MODEL = "claude-opus-5-5";
+// Which Claude model answers customers. Set CHAT_MODEL in .env to switch (e.g. claude-sonnet-5-5 costs about half).
+const MODEL = process.env.CHAT_MODEL?.trim() || "claude-opus-5-5";
 
 export const claudeEnabled = () => Boolean(process.env.ANTHROPIC_API_KEY);
 

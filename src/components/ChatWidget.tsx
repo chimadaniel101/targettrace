@@ -78,6 +78,11 @@ export default function ChatWidget() {
         body: JSON.stringify({ conversationId: convoId, message: t }),
       });
       const d = await res.json();
+      if (!res.ok) {
+        // e.g. "you're sending messages very quickly": show it instead of silently doing nothing
+        setMsgs((c) => [...c, { id: `err-${Date.now()}`, sender: "BOT", body: d.error ?? "Something went wrong. Please try again." }]);
+        return;
+      }
       if (d.conversationId && d.conversationId !== convoId) {
         setConvoId(d.conversationId);
         try { localStorage.setItem("chatId", d.conversationId); } catch {}

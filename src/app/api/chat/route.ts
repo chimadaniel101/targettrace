@@ -1,5 +1,6 @@
 import { NextResponse } from "next/server";
 import { db } from "@/lib/db";
+import { allow } from "@/lib/auth/throttle";
 import { claudeEnabled, claudeReply } from "@/lib/chat/claude";
 import { ruleBasedReply, type BotReply } from "@/lib/chat/rules";
 
@@ -19,6 +20,8 @@ export async function GET(req: Request) {
   return NextResponse.json({ mode: convo.mode, messages: convo.messages.map(publicMsg) });
 }
 
+const MAX_MESSAGES_PER_CHAT = 120;
+
 // POST { conversationId?, message }
 export async function POST(req: Request) {
   let body: { conversationId?: string; message?: string };
@@ -30,6 +33,12 @@ export async function POST(req: Request) {
   const text = (body.message ?? "").trim().slice(0, 2000);
   if (!text) return NextResponse.json({ error: "Empty message" }, { status: 400 });
 
+  // Each message can cost money once Claude is on, so one visitor can't send them without limit.
+  const ip = req.headers.get("x-forwarded-for")?.split(",")[0]?.trim() || "unknown";
+  if (!allow(`chat-ip:${ip}`, 40, 10 * 60 * 1000)) {
+    return NextResponse.json({ error: "You're sending messages very quickly. Please wait a minute and try again." }, { status: 429 });
+  }
+
   let convo = body.conversationId
     ? await db.conversation.findUnique({ where: { id: body.conversationId } })
     : null;
@@ -38,6 +47,19 @@ export async function POST(req: Request) {
   await db.message.create({ data: { conversationId: convo.id, sender: "CUSTOMER", body: text } });
   if (convo.status === "CLOSED") {
     await db.conversation.update({ where: { id: convo.id }, data: { status: "ACTIVE" } });
+  }
+
+  // A very long conversation (or a script) stops here: hand it to the team instead of paying for more replies.
+  if ((await db.message.count({ where: { conversationId: convo.id } })) > MAX_MESSAGES_PER_CHAT && convo.mode !== "HUMAN") {
+    const saved = await db.message.create({
+      data: {
+        conversationId: convo.id,
+        sender: "BOT",
+        body: "This chat has become very long, so I've passed it to our team. They'll reply here. You can also leave your phone number and they'll call you.",
+      },
+    });
+    await db.conversation.update({ where: { id: convo.id }, data: { needsHuman: true } });
+    return NextResponse.json({ conversationId: convo.id, reply: publicMsg(saved), workers: [], handoff: true });
   }
 
   // A human has taken over: store the message and flag it, the operator replies from the staff inbox.
