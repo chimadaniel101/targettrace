@@ -1,6 +1,3 @@
-Loaded Prisma config from prisma.config.ts.
-System.Management.Automation.RemoteException
--- CreateSchema
 CREATE SCHEMA IF NOT EXISTS "public";
 
 -- CreateTable

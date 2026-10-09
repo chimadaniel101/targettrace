@@ -13,8 +13,10 @@ export const appUrl = () => (process.env.APP_URL || "http://localhost:3000").rep
 //   3. Development only: write the email to storage/outbox/ so it can be read and tested locally
 // Never throws: callers must behave the same whether or not the email was delivered.
 export async function sendMail(mail: Mail): Promise<{ sent: boolean; via: string }> {
+  // MAIL_MODE=outbox (development only): send nothing, save emails to storage/outbox/ instead. Used when testing.
+  const outboxOnly = process.env.MAIL_MODE === "outbox" && process.env.NODE_ENV !== "production";
   try {
-    if (process.env.SMTP_HOST && process.env.SMTP_USER && process.env.SMTP_PASS) {
+    if (!outboxOnly && process.env.SMTP_HOST && process.env.SMTP_USER && process.env.SMTP_PASS) {
       const port = Number(process.env.SMTP_PORT || 465);
       const transport = nodemailer.createTransport({
         host: process.env.SMTP_HOST,
@@ -33,7 +35,7 @@ export async function sendMail(mail: Mail): Promise<{ sent: boolean; via: string
       return { sent: true, via: "smtp" };
     }
 
-    if (process.env.RESEND_API_KEY && process.env.MAIL_FROM) {
+    if (!outboxOnly && process.env.RESEND_API_KEY && process.env.MAIL_FROM) {
       const res = await fetch("https://api.resend.com/emails", {
         method: "POST",
         headers: { Authorization: `Bearer ${process.env.RESEND_API_KEY}`, "Content-Type": "application/json" },
