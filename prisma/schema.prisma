@@ -105,6 +105,27 @@ model WorkerProfile {
   matches        JobMatch[]
   reviews        Review[]
   qualifications Qualification[]
+  payments       Payment[]
+}
+
+// Money received from a worker (plan fees). Recorded by an admin for now; Paystack will write rows here later.
+// method: MANUAL | PAYSTACK    status: PAID | VOID (a mistaken entry is voided, never deleted)
+model Payment {
+  id           String        @id @default(cuid())
+  workerId     String
+  worker       WorkerProfile @relation(fields: [workerId], references: [id])
+  amount       Int // NGN
+  plan         String // plan the worker was on when paying
+  method       String        @default("MANUAL")
+  reference    String?       @unique // e.g. bank transfer or Paystack reference
+  note         String        @default("")
+  status       String        @default("PAID")
+  recordedById String?
+  paidAt       DateTime      @default(now())
+  createdAt    DateTime      @default(now())
+
+  @@index([paidAt])
+  @@index([workerId])
 }
 
 // Uploaded certificates / proof of work. The bytes are stored in the database (QualificationFile), never as public files; reviewed by operators.
