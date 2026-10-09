@@ -8,7 +8,7 @@ A marketplace connecting customers with verified construction workers in Nigeria
 ## Where things are
 - Live site: https://targettrace.vercel.app (Vercel project `unkwnthebrand/targettrace`, free Hobby plan; production deploys are done from this folder with `npx vercel deploy --prod`; GitHub is NOT connected to Vercel, so pushing does not deploy)
 - Database: Neon Postgres (Frankfurt). **One database is shared by local development and the live site** until a separate dev database is made. Local scripts and tests can touch live data.
-- Code: GitHub `unkwnthebrand/targettrace` (private). Branch `go-live` is what is deployed. `main` still holds the OLD SQLite version until the owner says "update main".
+- Code: GitHub `unkwnthebrand/targettrace` (private). Branch `main` is what is deployed (it holds the redesign: Plex fonts, flat gold-on-charcoal style, lucide line icons, no emoji/gradients). `go-live` and the tag `before-redesign` hold the previous look; to revert the design, deploy that code. `redesign` is the same as `main`.
 - Email: Brevo SMTP (free, 300/day), sender is a Gmail address so mail may land in spam. Gmail app passwords were tried and refused by Google.
 - Chat AI: built-in assistant (free) plus optional free Groq AI (`GROQ_API_KEY`, model `openai/gpt-oss-120b`). AI is only asked when the built-in assistant is confused (`AI_USE=unclear`). Groq renames models often: `npm run groq-models`.
 - Staff/admin login on the live site: `targettracenet@gmail.com` (reset the password through "Forgot your password?"). Create more staff with `npm run make-admin -- email "Name" [OPERATOR]`.
@@ -40,4 +40,4 @@ Next.js (App Router, Cache Components), React, TypeScript, Tailwind, Prisma 6 + 
 3. Custom domain (then update `APP_URL`, `MAIL_FROM`, and make emails stop landing in spam).
 4. Separate development database (Neon branch).
 5. Upgrade from Vercel's free plan (non-commercial only) before real customers.
-6. Optionally: update `main` to match `go-live`; demo workers for the owner demo (currently the live site is empty on purpose).
+6. Optionally: demo workers for the owner demo (currently the live site is empty on purpose).
