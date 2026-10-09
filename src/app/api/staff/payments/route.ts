@@ -1,6 +1,7 @@
 import { NextResponse } from "next/server";
 import { db } from "@/lib/db";
 import { requireStaff } from "@/lib/auth/staff";
+import { hasPasskey } from "@/lib/auth/passkey";
 
 const bad = (error: string, status = 400) => NextResponse.json({ error }, { status });
 
@@ -8,6 +9,7 @@ const bad = (error: string, status = 400) => NextResponse.json({ error }, { stat
 export async function POST(req: Request) {
   const auth = await requireStaff(req, { write: true, admin: true });
   if ("error" in auth) return auth.error;
+  if (!(await hasPasskey(auth.user.id))) return bad("Enter your passkey first.", 403);
 
   let body: { action?: string; email?: string; amount?: unknown; note?: string; reference?: string; id?: string };
   try {

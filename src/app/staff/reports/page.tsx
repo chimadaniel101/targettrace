@@ -1,6 +1,7 @@
 import { db } from "@/lib/db";
 import { assertStaff } from "@/lib/auth/staff";
-import { notFound } from "next/navigation";
+import { notFound, redirect } from "next/navigation";
+import { hasPasskey } from "@/lib/auth/passkey";
 import { PLANS, planById } from "@/lib/plans";
 import { RecordPayment, VoidPayment } from "@/components/PaymentActions";
 
@@ -47,6 +48,7 @@ function Bars({ rows, empty }: { rows: [string, number][]; empty: string }) {
 export default async function Reports() {
   const staff = await assertStaff();
   if (staff.role !== "ADMIN") notFound(); // money figures are for admins only
+  if (!(await hasPasskey(staff.id))) redirect("/staff/passkey");
 
   const [workers, payments] = await Promise.all([
     db.workerProfile.findMany({
