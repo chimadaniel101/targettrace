@@ -1,15 +1,13 @@
 import { NextResponse } from "next/server";
 import { db } from "@/lib/db";
-import { requireStaff } from "@/lib/auth/staff";
-import { hasPasskey } from "@/lib/auth/passkey";
+import { requireAdminPasskey } from "@/lib/auth/passkey";
 
 const bad = (error: string, status = 400) => NextResponse.json({ error }, { status });
 
-// Admin only: record a payment received from a worker, or void a mistaken one.
+// Passkey holders only: record a payment received from a worker, or void a mistaken one.
 export async function POST(req: Request) {
-  const auth = await requireStaff(req, { write: true, admin: true });
+  const auth = await requireAdminPasskey(req, { write: true });
   if ("error" in auth) return auth.error;
-  if (!(await hasPasskey(auth.user.id))) return bad("Enter your passkey first.", 403);
 
   let body: { action?: string; email?: string; amount?: unknown; note?: string; reference?: string; id?: string };
   try {
@@ -37,7 +35,7 @@ export async function POST(req: Request) {
   if (reference && (await db.payment.findUnique({ where: { reference } }))) return bad("That reference has already been recorded.");
 
   await db.payment.create({
-    data: { workerId: worker.id, amount, plan: worker.plan, reference, note, method: "MANUAL", recordedById: auth.user.id },
+    data: { workerId: worker.id, amount, plan: worker.plan, reference, note, method: "MANUAL", recordedById: null },
   });
   return NextResponse.json({ ok: true });
 }

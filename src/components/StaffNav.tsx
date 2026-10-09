@@ -12,7 +12,7 @@ export default function StaffNav({ name, role, pendingWorkers, waitingChats }: P
     { href: "/staff/workers", label: "Workers", badge: pendingWorkers },
     { href: "/staff/chats", label: "Chats", badge: waitingChats },
     { href: "/staff/jobs", label: "Jobs", badge: 0 },
-    ...(role === "ADMIN" ? [{ href: "/staff/reports", label: "Reports", badge: 0 }] : []),
+    ...(role === "ADMIN" ? [{ href: "/admin/reports", label: "Reports", badge: 0 }] : []),
   ];
   return (
     <div className="mb-8 flex flex-wrap items-center justify-between gap-4 border-b border-line pb-4">

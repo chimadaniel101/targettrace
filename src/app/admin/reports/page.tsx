@@ -1,9 +1,9 @@
 import { db } from "@/lib/db";
-import { assertStaff } from "@/lib/auth/staff";
-import { notFound, redirect } from "next/navigation";
+import { redirect } from "next/navigation";
 import { hasPasskey } from "@/lib/auth/passkey";
 import { PLANS, planById } from "@/lib/plans";
 import { RecordPayment, VoidPayment } from "@/components/PaymentActions";
+import { LockButton } from "@/components/PasskeyForm";
 
 export const instant = false;
 
@@ -46,9 +46,7 @@ function Bars({ rows, empty }: { rows: [string, number][]; empty: string }) {
 }
 
 export default async function Reports() {
-  const staff = await assertStaff();
-  if (staff.role !== "ADMIN") notFound(); // money figures are for admins only
-  if (!(await hasPasskey(staff.id))) redirect("/staff/passkey");
+  if (!(await hasPasskey())) redirect("/admin");
 
   const [workers, payments] = await Promise.all([
     db.workerProfile.findMany({
@@ -97,8 +95,13 @@ export default async function Reports() {
   return (
     <div className="space-y-12">
       <div>
-        <p className="eyebrow">Reports</p>
-        <h1 className="mt-2 text-3xl">Registrations and income</h1>
+        <div className="flex flex-wrap items-start justify-between gap-4">
+          <div>
+            <p className="eyebrow">Reports</p>
+            <h1 className="mt-2 text-3xl">Registrations and income</h1>
+          </div>
+          <LockButton />
+        </div>
       </div>
 
       {/* Registrations */}

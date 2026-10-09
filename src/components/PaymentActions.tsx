@@ -7,7 +7,7 @@ const input =
   "w-full rounded-lg border border-line bg-card px-3.5 py-2.5 text-sm text-fg outline-none placeholder:text-faint focus:border-brand";
 
 async function post(body: unknown) {
-  const res = await fetch("/api/staff/payments", {
+  const res = await fetch("/api/admin/payments", {
     method: "POST",
     headers: { "Content-Type": "application/json" },
     body: JSON.stringify(body),

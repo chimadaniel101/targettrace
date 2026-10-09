@@ -2,14 +2,16 @@ import "server-only";
 import { createHash, createHmac, timingSafeEqual } from "node:crypto";
 import { cookies } from "next/headers";
 import { connection } from "next/server";
+import { NextResponse } from "next/server";
 
-// An extra "passkey" in front of the money pages. It is set as ADMIN_PASSKEY in the environment (never in code).
-// Entering it correctly gives this admin a short-lived signed cookie. If ADMIN_PASSKEY is not set, nobody gets in.
+// The admin area (/admin) is opened with a passkey alone: no account sign-in needed.
+// The passkey is ADMIN_PASSKEY in the environment (never in code). A correct entry gives the browser a short-lived
+// signed cookie. If ADMIN_PASSKEY is missing or too short, nobody gets in.
 const COOKIE = "bl_passkey";
-const MAX_AGE = 60 * 60 * 8; // 8 hours
+const MAX_AGE = 60 * 60 * 4; // 4 hours
+const MIN_LENGTH = 12;
 
-const configured = () => (process.env.ADMIN_PASSKEY ?? "").length >= 8;
-export const passkeyConfigured = configured;
+export const passkeyConfigured = () => (process.env.ADMIN_PASSKEY ?? "").length >= MIN_LENGTH;
 
 function secret() {
   const s = process.env.SESSION_SECRET;
@@ -20,14 +22,13 @@ const sign = (payload: string) => createHmac("sha256", secret()).update(`passkey
 const digest = (s: string) => createHash("sha256").update(s).digest();
 
 export function passkeyMatches(input: string) {
-  if (!configured()) return false;
+  if (!passkeyConfigured()) return false;
   return timingSafeEqual(digest(input), digest(process.env.ADMIN_PASSKEY!));
 }
 
-// The cookie is tied to one user id, so it can't be reused by another account.
-export async function grantPasskey(userId: string) {
+export async function grantPasskey() {
   const exp = Math.floor(Date.now() / 1000) + MAX_AGE;
-  const payload = Buffer.from(JSON.stringify({ u: userId, exp })).toString("base64url");
+  const payload = Buffer.from(JSON.stringify({ a: "admin", exp })).toString("base64url");
   (await cookies()).set(COOKIE, `${payload}.${sign(payload)}`, {
     httpOnly: true,
     sameSite: "strict",
@@ -37,9 +38,13 @@ export async function grantPasskey(userId: string) {
   });
 }
 
-export async function hasPasskey(userId: string) {
+export async function revokePasskey() {
+  (await cookies()).delete(COOKIE);
+}
+
+export async function hasPasskey() {
   await connection(); // expiry uses the clock: per request only
-  if (!configured()) return false;
+  if (!passkeyConfigured()) return false;
   const token = (await cookies()).get(COOKIE)?.value;
   const [payload, sig] = (token ?? "").split(".");
   if (!payload || !sig) return false;
@@ -47,9 +52,24 @@ export async function hasPasskey(userId: string) {
   const given = Buffer.from(sig);
   if (good.length !== given.length || !timingSafeEqual(good, given)) return false;
   try {
-    const { u, exp } = JSON.parse(Buffer.from(payload, "base64url").toString());
-    return u === userId && typeof exp === "number" && exp > Date.now() / 1000;
+    const { a, exp } = JSON.parse(Buffer.from(payload, "base64url").toString());
+    return a === "admin" && typeof exp === "number" && exp > Date.now() / 1000;
   } catch {
     return false;
   }
+}
+
+// For admin API routes: the request must come from our own site AND carry a valid passkey cookie.
+export async function requireAdminPasskey(req: Request, opts: { write?: boolean } = {}) {
+  if (opts.write) {
+    const origin = req.headers.get("origin");
+    const host = req.headers.get("host");
+    let ok = false;
+    try {
+      ok = !!origin && !!host && new URL(origin).host === host;
+    } catch {}
+    if (!ok) return { error: NextResponse.json({ error: "Forbidden" }, { status: 403 }) };
+  }
+  if (!(await hasPasskey())) return { error: NextResponse.json({ error: "Enter your passkey first." }, { status: 403 }) };
+  return { ok: true as const };
 }

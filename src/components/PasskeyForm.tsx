@@ -14,14 +14,14 @@ export default function PasskeyForm() {
     setError("");
     const f = new FormData(e.currentTarget);
     try {
-      const res = await fetch("/api/staff/passkey", {
+      const res = await fetch("/api/admin/passkey", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ passkey: f.get("passkey") }),
       });
       const d = await res.json().catch(() => ({}));
       if (!res.ok) setError(d.error ?? "Something went wrong.");
-      else router.push("/staff/reports");
+      else router.push("/admin/reports");
     } catch {
       setError("Could not connect. Please try again.");
     }
@@ -47,5 +47,21 @@ export default function PasskeyForm() {
         {busy ? "Checking…" : "Unlock reports"}
       </button>
     </form>
+  );
+}
+
+export function LockButton() {
+  const router = useRouter();
+  return (
+    <button
+      onClick={async () => {
+        await fetch("/api/admin/passkey", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ logout: true }) });
+        router.push("/admin");
+        router.refresh();
+      }}
+      className="rounded-lg border border-line-hi px-4 py-2 text-sm font-medium transition-colors hover:bg-card-hi"
+    >
+      Lock reports
+    </button>
   );
 }
