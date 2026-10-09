@@ -20,7 +20,8 @@ export async function sendMail(mail: Mail): Promise<{ sent: boolean; via: string
         host: process.env.SMTP_HOST,
         port,
         secure: port === 465,
-        auth: { user: process.env.SMTP_USER, pass: process.env.SMTP_PASS },
+        requireTLS: port !== 465, // on 587 etc., refuse to send the login unless the connection is encrypted
+        auth: { user: process.env.SMTP_USER, pass: process.env.SMTP_PASS.replace(/\s+/g, "") },
       });
       await transport.sendMail({
         from: process.env.MAIL_FROM || `TargetTrace <${process.env.SMTP_USER}>`,

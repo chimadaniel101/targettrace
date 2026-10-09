@@ -34,7 +34,7 @@ npm run dev                   # http://localhost:3000
 
 To switch the chat assistant to Claude, set `ANTHROPIC_API_KEY` in `.env`.
 
-Password-reset emails: set `APP_URL` and either `SMTP_*` (Gmail app password works) or `RESEND_API_KEY` + `MAIL_FROM` in `.env` (see `.env.example`). With neither set, local development saves each email to `storage/outbox/` so you can open it and click the link.
+Password-reset and confirmation emails: set `APP_URL` and either `SMTP_*` (Brevo is free and works well: host `smtp-relay.brevo.com`, port `587`, login and SMTP key from Brevo's SMTP page; a Gmail app password also works) or `RESEND_API_KEY` + `MAIL_FROM` in `.env` (see `.env.example`). Test with `npm run test-email -- you@example.com`. With neither set, local development saves each email to `storage/outbox/` so you can open it and click the link.
 
 Create your staff account (there is deliberately no public way to become staff):
 

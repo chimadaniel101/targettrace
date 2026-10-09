@@ -27,6 +27,7 @@ async function main() {
     host: SMTP_HOST,
     port,
     secure: port === 465,
+    requireTLS: port !== 465, // on 587 etc., refuse to send the login unless the connection is encrypted
     auth: { user: SMTP_USER, pass },
   });
 
