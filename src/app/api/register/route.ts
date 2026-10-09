@@ -3,6 +3,7 @@ import { sendVerificationEmail } from "@/lib/emailVerification";
 import { db } from "@/lib/db";
 import { hashPassword } from "@/lib/auth/password";
 import { startSession } from "@/lib/auth/session";
+import { allow } from "@/lib/auth/throttle";
 import { saveQualification, MAX_FILES_PER_UPLOAD } from "@/lib/uploads";
 
 const PLANS = ["FREE", "PROFESSIONAL", "BUSINESS"];
@@ -10,6 +11,10 @@ const fail = (error: string, status = 400) => NextResponse.json({ error }, { sta
 const str = (f: FormData, k: string, max = 200) => String(f.get(k) ?? "").trim().slice(0, max);
 
 export async function POST(req: Request) {
+  // Each sign-up sends an email and can store files, so one visitor can't create accounts without limit.
+  const ip = req.headers.get("x-forwarded-for")?.split(",")[0]?.trim() || "unknown";
+  if (!allow(`register-ip:${ip}`, 6, 60 * 60 * 1000)) return fail("Too many sign-ups from your connection. Please try again later.", 429);
+
   let form: FormData;
   try {
     form = await req.formData();

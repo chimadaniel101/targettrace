@@ -1,20 +1,17 @@
 import "server-only";
-import { randomBytes } from "node:crypto";
-import { mkdir, writeFile, readFile } from "node:fs/promises";
-import path from "node:path";
 import { db } from "@/lib/db";
 
-// Private folder outside /public, so files are only reachable through an authorised route.
-const ROOT = path.join(process.cwd(), "storage", "qualifications");
+// Documents are stored inside the database (table QualificationFile), never as public files and never on
+// the server's disk (online hosting wipes disk). They can only be opened through an authorised route.
 
 export const MAX_FILES_PER_UPLOAD = 5;
 export const MAX_FILE_BYTES = 5 * 1024 * 1024;
 export const MAX_FILES_PER_WORKER = 15;
 
-const SIGNATURES: { mime: string; ext: string; test: (b: Buffer) => boolean }[] = [
-  { mime: "application/pdf", ext: ".pdf", test: (b) => b.subarray(0, 5).toString("latin1") === "%PDF-" },
-  { mime: "image/png", ext: ".png", test: (b) => b.subarray(0, 8).equals(Buffer.from([0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a])) },
-  { mime: "image/jpeg", ext: ".jpg", test: (b) => b[0] === 0xff && b[1] === 0xd8 && b[2] === 0xff },
+const SIGNATURES: { mime: string; test: (b: Buffer) => boolean }[] = [
+  { mime: "application/pdf", test: (b) => b.subarray(0, 5).toString("latin1") === "%PDF-" },
+  { mime: "image/png", test: (b) => b.subarray(0, 8).equals(Buffer.from([0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a])) },
+  { mime: "image/jpeg", test: (b) => b[0] === 0xff && b[1] === 0xd8 && b[2] === 0xff },
 ];
 
 export type SaveResult = { ok: true } | { ok: false; error: string };
@@ -27,29 +24,21 @@ export async function saveQualification(workerId: string, file: File, label: str
   const kind = SIGNATURES.find((s) => s.test(buf));
   if (!kind) return { ok: false, error: `${file.name}: only PDF, JPG or PNG files are accepted.` };
 
-  const dir = path.join(ROOT, workerId);
-  await mkdir(dir, { recursive: true });
-  const storedName = randomBytes(16).toString("hex") + kind.ext;
-  await writeFile(path.join(dir, storedName), buf);
-
   await db.qualification.create({
     data: {
       workerId,
       label: label.slice(0, 80),
       filename: file.name.replace(/[^\w.\- ]/g, "_").slice(0, 120),
-      storedName,
       mime: kind.mime,
       size: buf.length,
+      file: { create: { data: buf } },
     },
   });
   return { ok: true };
 }
 
-export async function readQualificationFile(workerId: string, storedName: string) {
-  if (!/^[a-f0-9]{32}\.(pdf|png|jpg)$/.test(storedName)) return null; // blocks path tricks
-  try {
-    return await readFile(path.join(ROOT, workerId, storedName));
-  } catch {
-    return null;
-  }
+// The bytes for one document. The caller must already have checked who is allowed to see it.
+export async function readQualificationFile(qualificationId: string): Promise<Buffer | null> {
+  const row = await db.qualificationFile.findUnique({ where: { id: qualificationId } });
+  return row ? Buffer.from(row.data) : null;
 }

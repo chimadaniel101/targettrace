@@ -14,7 +14,7 @@ export async function GET(_req: Request, ctx: { params: Promise<{ id: string }> 
   const isStaff = user.role === "OPERATOR" || user.role === "ADMIN";
   if (!q || (!isOwner && !isStaff)) return new NextResponse("Not found", { status: 404 });
 
-  const data = await readQualificationFile(q.workerId, q.storedName);
+  const data = await readQualificationFile(q.id);
   if (!data) return new NextResponse("Not found", { status: 404 });
   return new NextResponse(new Uint8Array(data), {
     headers: {

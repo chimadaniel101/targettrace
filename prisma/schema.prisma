@@ -2,11 +2,12 @@ generator client {
   provider = "prisma-client-js"
 }
 
-// SQLite for local dev (no install needed). Switch provider to "postgresql"
-// and change DATABASE_URL when deploying. Enums are plain strings for that reason.
+// PostgreSQL (Neon). DATABASE_URL is the pooled connection the running site uses; DIRECT_URL is the
+// direct connection used to apply migrations. Enums are plain strings.
 datasource db {
-  provider = "sqlite"
-  url      = env("DATABASE_URL")
+  provider  = "postgresql"
+  url       = env("DATABASE_URL")
+  directUrl = env("DIRECT_URL")
 }
 
 // role: CUSTOMER | WORKER | OPERATOR | ADMIN
@@ -106,17 +107,24 @@ model WorkerProfile {
   qualifications Qualification[]
 }
 
-// Uploaded certificates / proof of work. Files live in storage/ (never public); reviewed by operators.
+// Uploaded certificates / proof of work. The bytes are stored in the database (QualificationFile), never as public files; reviewed by operators.
 model Qualification {
   id         String        @id @default(cuid())
   workerId   String
   worker     WorkerProfile @relation(fields: [workerId], references: [id])
   label      String        @default("")
   filename   String // original name, display only
-  storedName String // random name on disk
   mime       String
   size       Int
   createdAt  DateTime      @default(now())
+  file       QualificationFile?
+}
+
+// The file bytes live in their own table so listing a worker's documents never loads them.
+model QualificationFile {
+  id            String        @id // same id as its Qualification
+  qualification Qualification @relation(fields: [id], references: [id], onDelete: Cascade)
+  data          Bytes
 }
 
 // status: OPEN | MATCHED | IN_PROGRESS | COMPLETED | CANCELLED

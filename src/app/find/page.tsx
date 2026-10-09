@@ -18,7 +18,7 @@ async function Results({ searchParams }: { searchParams: Params }) {
       user: { suspended: false },
       ...(service && { service: { slug: service } }),
       ...(city && { location: { city } }),
-      ...(q && { OR: [{ bio: { contains: q } }, { businessName: { contains: q } }] }),
+      ...(q && { OR: [{ bio: { contains: q, mode: "insensitive" as const } }, { businessName: { contains: q, mode: "insensitive" as const } }] }),
     },
     include: { user: true, service: true, location: true },
     orderBy: [{ ratingAvg: "desc" }, { yearsExp: "desc" }],
