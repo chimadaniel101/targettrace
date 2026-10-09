@@ -1,0 +1,43 @@
+# TargetTrace: notes for Claude Code (read first)
+
+No secrets are in this file. Real keys live only in `.env` (git-ignored) and in the Vercel project settings.
+
+## What this is
+A marketplace connecting customers with verified construction workers in Nigeria (plumbers, electricians, engineers, masons, and so on), with a 24/7 chat assistant and a staff back office. Owner of the project: a software-engineering student who is **not a daily terminal user**: explain plainly, give click-by-click steps, and avoid jargon.
+
+## Where things are
+- Live site: https://targettrace.vercel.app (Vercel project `unkwnthebrand/targettrace`, free Hobby plan; production deploys are done from this folder with `npx vercel deploy --prod`; GitHub is NOT connected to Vercel, so pushing does not deploy)
+- Database: Neon Postgres (Frankfurt). **One database is shared by local development and the live site** until a separate dev database is made. Local scripts and tests can touch live data.
+- Code: GitHub `unkwnthebrand/targettrace` (private). Branch `go-live` is what is deployed. `main` still holds the OLD SQLite version until the owner says "update main".
+- Email: Brevo SMTP (free, 300/day), sender is a Gmail address so mail may land in spam. Gmail app passwords were tried and refused by Google.
+- Chat AI: built-in assistant (free) plus optional free Groq AI (`GROQ_API_KEY`, model `openai/gpt-oss-120b`). AI is only asked when the built-in assistant is confused (`AI_USE=unclear`). Groq renames models often: `npm run groq-models`.
+- Staff/admin login on the live site: `targettracenet@gmail.com` (reset the password through "Forgot your password?"). Create more staff with `npm run make-admin -- email "Name" [OPERATOR]`.
+
+## Stack
+Next.js (App Router, Cache Components), React, TypeScript, Tailwind, Prisma 6 + PostgreSQL. Brand colour is gold from the logo; dark/light theme switches automatically by the visitor's local time (light 08:00 to 16:59). Site name is spelled **TargetTrace** (capital T twice).
+
+## How the app is organised
+- `src/lib/chat/`: `rules.ts` (built-in assistant), `groq.ts` (AI only works out intent; our code writes answers), `claude.ts` (optional Claude), `ai.ts` (chooses, with fallback), `actions.ts` (worker lookup, job logging).
+- `src/lib/auth/`: scrypt passwords, signed cookie sessions, throttling, staff checks. Every staff page calls `assertStaff()` itself (a layout is not a security boundary).
+- Documents are stored in the database (`QualificationFile`), never on disk, never public.
+- Plans and prices: `src/lib/plans.ts` (prices are `null` = "coming soon").
+- Migrations: `prisma/migrations` (one Postgres init migration). The Vercel build runs `prisma migrate deploy`.
+
+## Rules that matter (learned the hard way)
+- **Never run the test suites or scripts with real email on.** Start dev with `MAIL_MODE=outbox` (and `CHAT_PROVIDER=builtin`), or fake test addresses get real emails through Brevo. Setting an env var to an empty string in PowerShell DELETES it, so it does not switch things off.
+- Test data uses `@example.test` addresses. Clean up after tests; the DB should hold no test accounts.
+- Next.js here has breaking changes: read `node_modules/next/dist/docs/` before writing Next code. Reading `cookies()` needs `<Suspense>`; `instant = false` is set on staff pages.
+- Never commit `.env`, `.vercel`, keys, or the admin password. Before every push, count occurrences of each real secret in the commits.
+- The dev server sometimes serves stale code or CSS after edits: stop node, delete `.next`, restart.
+- Stop the dev server before `prisma generate` (the engine file is locked while it runs).
+- In this tool's PowerShell: `git push` fails with the Windows credential manager. Use `git -c credential.helper= -c "credential.helper=!gh auth git-credential" push`. Put commit messages in a file and use `git commit -F`. The tool blocks `Remove-Item` when it sits in the same command as certain text patterns, so delete files in their own command with `-LiteralPath`. Refresh PATH at the start of a command that uses `git` or `gh`: `$env:Path = [System.Environment]::GetEnvironmentVariable("Path","Machine") + ";" + [System.Environment]::GetEnvironmentVariable("Path","User")`.
+- Headless browser tests leave temp profile folders in `%TEMP%` (`edge-XXXXXX`). Delete them; they once filled the disk.
+- Ask before anything outward-facing (pushing, publishing, deleting, sending real email). The owner says "push it" to approve a push, and expects a check for secrets first.
+
+## Still to do (owner will say when)
+1. Paystack payments (start account verification early: it takes days). Plans have no prices yet.
+2. Decide for Professional/Business plans: free period vs "coming soon". Currently they register free.
+3. Custom domain (then update `APP_URL`, `MAIL_FROM`, and make emails stop landing in spam).
+4. Separate development database (Neon branch).
+5. Upgrade from Vercel's free plan (non-commercial only) before real customers.
+6. Optionally: update `main` to match `go-live`; demo workers for the owner demo (currently the live site is empty on purpose).
