@@ -21,13 +21,13 @@ export default async function StaffJobs() {
 
   return (
     <div>
-      <h1 className="text-3xl font-black tracking-tight">Job requests</h1>
+      <h1 className="text-3xl font-semibold tracking-tight">Job requests</h1>
       {jobs.length === 0 ? (
-        <p className="mt-8 rounded-2xl border border-dashed border-line-hi p-8 text-center text-muted">No requests yet.</p>
+        <p className="mt-8 rounded-xl border border-dashed border-line-hi p-8 text-center text-muted">No requests yet.</p>
       ) : (
         <div className="mt-6 space-y-3">
           {jobs.map((j) => (
-            <div key={j.id} className="rounded-2xl border border-line bg-card p-5 text-sm">
+            <div key={j.id} className="rounded-xl border border-line bg-card p-5 text-sm">
               <div className="flex flex-wrap items-start justify-between gap-3">
                 <div>
                   <div className="text-base font-bold">{j.service.name} in {j.location.city}</div>

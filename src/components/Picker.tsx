@@ -1,16 +1,15 @@
 "use client";
 
 import { useState } from "react";
+import { ArrowRight, Check, MapPin } from "lucide-react";
 import { GENERIC, TASKS } from "@/lib/tasks";
-
-const icons: Record<string, string> = {
-  plumber: "🚰", electrician: "💡", mason: "🧱", carpenter: "🪚", welder: "🔥",
-  painter: "🎨", tiler: "◻️", roofer: "🏠", "hvac-technician": "❄️",
-  architect: "📐", engineer: "⚙️", "quantity-surveyor": "📊",
-  "interior-worker": "🛋️", "general-contractor": "🏗️",
-};
+import { TradeIcon } from "./TradeIcon";
 
 type Props = { services: { slug: string; name: string }[]; cities: string[] };
+
+const chip = "flex items-center gap-2 rounded-lg border px-3.5 py-2 text-sm transition-colors";
+const chipOff = "border-line bg-card text-soft hover:border-line-hi hover:bg-card-hi";
+const chipOn = "border-brand bg-brand text-on-brand font-medium";
 
 export default function Picker({ services, cities }: Props) {
   const [service, setService] = useState("");
@@ -31,42 +30,34 @@ export default function Picker({ services, cities }: Props) {
   const chosen = services.find((s) => s.slug === service);
 
   return (
-    <div className="rounded-3xl border border-line bg-card p-5 shadow-2xl backdrop-blur-xl md:p-7">
-      {/* Step 1 */}
+    <div className="rounded-xl border border-line bg-card p-5 md:p-6">
       <Step n={1} title="What do you need?" done={!!service} />
       <div className="mt-3 flex flex-wrap gap-2">
         {services.map((s) => (
           <button
             key={s.slug}
             onClick={() => pick(s.slug)}
-            className={`flex items-center gap-2 rounded-full border px-4 py-2 text-sm font-medium transition ${
-              service === s.slug
-                ? "border-transparent bg-gradient-to-r from-brand to-brand-deep text-on-brand shadow-lg shadow-brand/30"
-                : "border-line-hi text-soft hover:border-line-hi hover:text-fg"
-            }`}
+            aria-pressed={service === s.slug}
+            className={`${chip} ${service === s.slug ? chipOn : chipOff}`}
           >
-            <span>{icons[s.slug] ?? "🔧"}</span>
+            <TradeIcon slug={s.slug} size={16} />
             {s.name}
           </button>
         ))}
       </div>
 
-      {/* Step 2 */}
       {service && (
-        <div className="animate-fade-up mt-6">
-          <Step n={2} title={`What kind of ${chosen?.name.toLowerCase()} work?`} done={tasks.length > 0} hint="Pick any that apply" />
+        <div className="animate-fade-up mt-6 border-t border-line pt-5">
+          <Step n={2} title={`What kind of ${chosen?.name.toLowerCase()} work?`} done={tasks.length > 0} hint="Optional. Pick any that apply" />
           <div className="mt-3 flex flex-wrap gap-2">
             {(TASKS[service] ?? GENERIC).map((t) => (
               <button
                 key={t}
                 onClick={() => toggle(t)}
-                className={`rounded-xl border px-3.5 py-2 text-sm transition ${
-                  tasks.includes(t)
-                    ? "border-brand bg-brand/20 text-fg"
-                    : "border-line bg-card text-soft hover:border-line-hi"
-                }`}
+                aria-pressed={tasks.includes(t)}
+                className={`${chip} ${tasks.includes(t) ? "border-brand bg-card-hi text-fg" : chipOff}`}
               >
-                {tasks.includes(t) ? "✓ " : "+ "}
+                {tasks.includes(t) && <Check size={14} strokeWidth={2.25} className="text-brand-text" aria-hidden="true" />}
                 {t}
               </button>
             ))}
@@ -74,44 +65,43 @@ export default function Picker({ services, cities }: Props) {
         </div>
       )}
 
-      {/* Step 3 */}
       {service && (
-        <div className="animate-fade-up mt-6">
+        <div className="animate-fade-up mt-6 border-t border-line pt-5">
           <Step n={3} title="Where is the job?" done={!!city} />
           <div className="mt-3 flex flex-wrap gap-2">
             {cities.map((c) => (
               <button
                 key={c}
                 onClick={() => setCity(c)}
-                className={`rounded-xl border px-4 py-2 text-sm transition ${
-                  city === c
-                    ? "border-emerald-400 bg-emerald-500/20 text-fg"
-                    : "border-line bg-card text-soft hover:border-line-hi"
-                }`}
+                aria-pressed={city === c}
+                className={`${chip} ${city === c ? chipOn : chipOff}`}
               >
-                📍 {c}
+                <MapPin size={14} strokeWidth={1.75} aria-hidden="true" />
+                {c}
               </button>
             ))}
           </div>
         </div>
       )}
 
-      {/* CTA */}
       <a
         href={href}
         aria-disabled={!ready}
         onClick={(e) => !ready && e.preventDefault()}
-        className={`mt-7 flex items-center justify-center gap-2 rounded-2xl px-6 py-4 text-base font-bold transition ${
-          ready
-            ? "bg-gradient-to-r from-brand to-brand-deep text-on-brand shadow-xl shadow-brand/25 hover:scale-[1.01]"
-            : "cursor-not-allowed bg-card text-faint"
+        className={`mt-6 flex items-center justify-center gap-2 rounded-lg px-6 py-3.5 text-[15px] font-semibold transition-colors ${
+          ready ? "bg-brand text-on-brand hover:bg-brand-deep" : "cursor-not-allowed bg-card-hi text-faint"
         }`}
       >
-        {ready
-          ? `Find ${chosen?.name.toLowerCase()}s in ${city} →`
-          : service
-            ? "Choose your city to continue"
-            : "Choose a trade to get started"}
+        {ready ? (
+          <>
+            Find {chosen?.name.toLowerCase()}s in {city}
+            <ArrowRight size={17} strokeWidth={2} aria-hidden="true" />
+          </>
+        ) : service ? (
+          "Choose your city to continue"
+        ) : (
+          "Choose a trade to get started"
+        )}
       </a>
     </div>
   );
@@ -119,15 +109,15 @@ export default function Picker({ services, cities }: Props) {
 
 function Step({ n, title, done, hint }: { n: number; title: string; done: boolean; hint?: string }) {
   return (
-    <div className="flex items-center gap-3">
+    <div className="flex flex-wrap items-center gap-x-3 gap-y-1">
       <span
-        className={`grid h-7 w-7 place-items-center rounded-full text-xs font-bold ${
-          done ? "bg-emerald-400 text-zinc-950" : "bg-card-hi text-soft"
+        className={`grid h-6 w-6 place-items-center rounded-md font-mono text-xs ${
+          done ? "bg-brand text-on-brand" : "border border-line-hi text-muted"
         }`}
       >
-        {done ? "✓" : n}
+        {done ? <Check size={13} strokeWidth={2.5} aria-label="done" /> : n}
       </span>
-      <h3 className="font-semibold text-fg">{title}</h3>
+      <h3 className="text-[15px] font-semibold text-fg">{title}</h3>
       {hint && <span className="text-xs text-faint">{hint}</span>}
     </div>
   );

@@ -37,8 +37,8 @@ async function Content({ searchParams }: { searchParams: Params }) {
 
   if (!w) {
     return (
-      <div className="rounded-3xl border border-line bg-card p-8">
-        <h1 className="text-2xl font-black">Hi {user.name}</h1>
+      <div className="rounded-xl border border-line bg-card p-8">
+        <h1 className="text-2xl font-semibold">Hi {user.name}</h1>
         <p className="mt-2 text-muted">This account has no worker profile.</p>
         <div className="mt-5"><LogoutButton /></div>
       </div>
@@ -51,33 +51,33 @@ async function Content({ searchParams }: { searchParams: Params }) {
   return (
     <div className="space-y-6">
       {first(sp.welcome) && (
-        <div className="rounded-2xl border border-emerald-500/30 bg-emerald-500/10 px-5 py-4 text-sm">
+        <div className="rounded-xl border border-emerald-500/30 bg-emerald-500/10 px-5 py-4 text-sm">
           <strong>Welcome to TargetTrace, {user.name.split(" ")[0]}!</strong> Your account is ready.
         </div>
       )}
       {!user.emailVerifiedAt && (
-        <div className="rounded-2xl border border-amber-500/40 bg-amber-500/10 px-5 py-4 text-sm">
+        <div className="rounded-xl border border-amber-500/40 bg-amber-500/10 px-5 py-4 text-sm">
           <strong>Please confirm your email address.</strong> We sent a link to <span className="font-semibold">{user.email}</span>.
           You can&apos;t be approved until it&apos;s confirmed.
           <ResendEmailButton />
         </div>
       )}
       {first(sp.upload) === "problems" && (
-        <div className="rounded-2xl border border-amber-500/30 bg-amber-500/10 px-5 py-4 text-sm">
+        <div className="rounded-xl border border-amber-500/30 bg-amber-500/10 px-5 py-4 text-sm">
           Your account was created, but some files couldn&apos;t be uploaded (PDF, JPG or PNG up to 5 MB only). Please add them below.
         </div>
       )}
 
       <div className="flex flex-wrap items-start justify-between gap-4">
         <div>
-          <h1 className="text-3xl font-black tracking-tight">{w.businessName || user.name}</h1>
+          <h1 className="text-3xl font-semibold tracking-tight">{w.businessName || user.name}</h1>
           <p className="mt-1 text-muted">{w.service.name} · {w.location.city} · {w.yearsExp} yrs experience</p>
         </div>
         <LogoutButton />
       </div>
 
       <div className="grid gap-4 md:grid-cols-2">
-        <div className="rounded-3xl border border-line bg-card p-6">
+        <div className="rounded-xl border border-line bg-card p-6">
           <div className="text-sm font-semibold text-faint">Verification</div>
           <span className={`mt-2 inline-block rounded-full px-3 py-1 text-sm font-bold ${status.tone}`}>{status.label}</span>
           <p className="mt-3 text-sm text-muted">{status.text}</p>
@@ -88,16 +88,16 @@ async function Content({ searchParams }: { searchParams: Params }) {
             </div>
           )}
         </div>
-        <div className="rounded-3xl border border-line bg-card p-6">
+        <div className="rounded-xl border border-line bg-card p-6">
           <div className="text-sm font-semibold text-faint">Your plan</div>
-          <div className="mt-2 text-xl font-black">{plan.name}</div>
+          <div className="mt-2 text-xl font-semibold">{plan.name}</div>
           <p className="text-sm text-muted">{plan.tagline}</p>
           <p className="mt-2 text-xs text-faint">{priceLabel(plan)}</p>
         </div>
       </div>
 
-      <section className="rounded-3xl border border-line bg-card p-6">
-        <h2 className="text-xl font-black">Your qualifications</h2>
+      <section className="rounded-xl border border-line bg-card p-6">
+        <h2 className="text-xl font-semibold">Your qualifications</h2>
         <p className="mt-1 text-sm text-muted">Only you and the TargetTrace team can open these files.</p>
 
         {w.qualifications.length === 0 ? (

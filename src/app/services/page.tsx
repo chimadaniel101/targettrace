@@ -1,6 +1,8 @@
 import Link from "next/link";
+import { ArrowRight } from "lucide-react";
 import { getCatalog } from "@/lib/db";
 import { TASKS, GENERIC } from "@/lib/tasks";
+import { TradeIcon } from "@/components/TradeIcon";
 
 export const metadata = { title: "Services — TargetTrace" };
 
@@ -9,22 +11,25 @@ export default async function Services() {
 
   return (
     <main className="mx-auto w-full max-w-6xl flex-1 px-5 py-14">
-      <h1 className="text-4xl font-black tracking-tight md:text-5xl">All services</h1>
-      <p className="mt-3 max-w-xl text-muted">Pick a trade to see qualified workers in your city.</p>
+      <p className="eyebrow">Services</p>
+      <h1 className="mt-3 text-4xl">All trades</h1>
+      <p className="mt-3 max-w-xl text-muted">Pick a trade to see verified workers in your city.</p>
 
-      <div className="mt-10 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+      <div className="mt-10 grid gap-px overflow-hidden rounded-xl border border-line bg-line sm:grid-cols-2 lg:grid-cols-3">
         {services.map((s) => (
           <Link
             key={s.id}
             href={`/find?service=${s.slug}`}
-            className="group rounded-3xl border border-line bg-card p-6 transition hover:border-brand/50"
+            className="group flex flex-col bg-card p-6 transition-colors hover:bg-card-hi"
           >
-            <h2 className="text-xl font-bold">{s.name}</h2>
-            <p className="mt-2 text-sm text-muted">
+            <TradeIcon slug={s.slug} size={22} className="text-brand-text" />
+            <h2 className="mt-4 text-lg">{s.name}</h2>
+            <p className="mt-2 flex-1 text-sm text-muted">
               {(TASKS[s.slug] ?? GENERIC).slice(0, 4).join(" · ")}
             </p>
-            <span className="mt-4 inline-block text-sm font-semibold text-brand-text group-hover:translate-x-1 transition">
-              Find {s.name.toLowerCase()}s →
+            <span className="mt-5 inline-flex items-center gap-1.5 text-sm font-medium text-brand-text">
+              Find {s.name.toLowerCase()}s
+              <ArrowRight size={15} className="transition-transform group-hover:translate-x-0.5" aria-hidden="true" />
             </span>
           </Link>
         ))}

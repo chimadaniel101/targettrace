@@ -61,7 +61,7 @@ export default function StaffChatPanel({ chatId, initial, initialState }: { chat
   }
 
   return (
-    <div className="flex h-[min(640px,70vh)] flex-col overflow-hidden rounded-3xl border border-line bg-card">
+    <div className="flex h-[min(640px,70vh)] flex-col overflow-hidden rounded-xl border border-line bg-card">
       <div className="flex flex-wrap items-center justify-between gap-2 border-b border-line px-5 py-3 text-sm">
         <div className="flex items-center gap-2">
           {state.needsHuman && state.status === "ACTIVE" && <span className="rounded-full bg-brand px-2.5 py-0.5 text-xs font-bold text-on-brand">Needs a person</span>}
@@ -86,9 +86,9 @@ export default function StaffChatPanel({ chatId, initial, initialState }: { chat
         {msgs.map((m) => (
           <div key={m.id} className={`flex ${m.sender === "OPERATOR" ? "justify-end" : "justify-start"}`}>
             <div
-              className={`max-w-[80%] whitespace-pre-wrap rounded-2xl px-4 py-2.5 text-sm ${
+              className={`max-w-[80%] whitespace-pre-wrap rounded-xl px-4 py-2.5 text-sm ${
                 m.sender === "OPERATOR"
-                  ? "rounded-br-sm bg-gradient-to-r from-brand to-brand-deep text-on-brand"
+                  ? "rounded-br-sm bg-brand hover:bg-brand-deep text-on-brand"
                   : m.sender === "BOT"
                     ? "rounded-bl-sm border border-dashed border-line-hi text-muted"
                     : "rounded-bl-sm bg-card-hi text-fg"
@@ -127,7 +127,7 @@ export default function StaffChatPanel({ chatId, initial, initialState }: { chat
             placeholder="Reply to the customer… (Enter to send, Shift+Enter for a new line)"
             className="min-w-0 flex-1 resize-none rounded-xl border border-line bg-bg px-3.5 py-2.5 text-sm text-fg outline-none placeholder:text-faint focus:border-brand"
           />
-          <button disabled={busy || !text.trim()} className="rounded-xl bg-gradient-to-r from-brand to-brand-deep px-5 text-sm font-bold text-on-brand disabled:opacity-40">
+          <button disabled={busy || !text.trim()} className="rounded-xl bg-brand hover:bg-brand-deep px-5 text-sm font-bold text-on-brand disabled:opacity-40">
             Send
           </button>
         </div>

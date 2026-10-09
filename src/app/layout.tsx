@@ -1,28 +1,31 @@
 import type { Metadata } from "next";
-import { Geist, Geist_Mono } from "next/font/google";
+import { IBM_Plex_Sans, IBM_Plex_Mono } from "next/font/google";
 import "./globals.css";
 import Header from "@/components/Header";
+import Footer from "@/components/Footer";
 import ChatWidget from "@/components/ChatWidget";
 import { themeScript } from "@/lib/theme-script";
 
-const geistSans = Geist({
-  variable: "--font-geist-sans",
+const plexSans = IBM_Plex_Sans({
+  variable: "--font-plex-sans",
   subsets: ["latin"],
+  weight: ["400", "500", "600", "700"],
 });
 
-const geistMono = Geist_Mono({
-  variable: "--font-geist-mono",
+const plexMono = IBM_Plex_Mono({
+  variable: "--font-plex-mono",
   subsets: ["latin"],
+  weight: ["400", "500"],
 });
 
 export const metadata: Metadata = {
-  title: "TargetTrace — Find the right professional for your project",
+  title: "TargetTrace — Hire verified tradespeople in Nigeria",
   description:
-    "Hire verified plumbers, electricians, masons, architects and more across Nigeria.",
+    "Find verified plumbers, electricians, engineers, masons and more in your city. Every worker is reviewed before they appear.",
   // preview card when the site is shared on WhatsApp, Facebook, etc. (the full logo)
   openGraph: {
     title: "TargetTrace — Building your vision",
-    description: "Hire verified plumbers, electricians, masons, architects and more across Nigeria.",
+    description: "Find verified plumbers, electricians, engineers, masons and more in your city.",
     images: [{ url: "/logo-full.jpg", width: 1254, height: 1254, alt: "TargetTrace" }],
   },
 };
@@ -34,7 +37,7 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
       data-theme="dark"
       data-scroll-behavior="smooth"
       suppressHydrationWarning
-      className={`${geistSans.variable} ${geistMono.variable} h-full antialiased`}
+      className={`${plexSans.variable} ${plexMono.variable} h-full antialiased`}
     >
       <head>
         <script
@@ -43,9 +46,10 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
           }}
         />
       </head>
-      <body className="min-h-full flex flex-col">
+      <body className="flex min-h-full flex-col">
         <Header />
         {children}
+        <Footer />
         <ChatWidget />
       </body>
     </html>

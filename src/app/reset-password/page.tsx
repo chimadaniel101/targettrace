@@ -26,10 +26,10 @@ async function Content({ searchParams }: { searchParams: Params }) {
 
   if (!valid) {
     return (
-      <div className="space-y-4 rounded-3xl border border-line bg-card p-6">
-        <h1 className="text-2xl font-black">This link has expired</h1>
+      <div className="space-y-4 rounded-xl border border-line bg-card p-6">
+        <h1 className="text-2xl font-semibold">This link has expired</h1>
         <p className="text-sm text-muted">Reset links work once and only for 60 minutes. You can ask for a new one.</p>
-        <Link href="/forgot-password" className="inline-block rounded-xl bg-gradient-to-r from-brand to-brand-deep px-5 py-3 text-sm font-bold text-on-brand">
+        <Link href="/forgot-password" className="inline-block rounded-xl bg-brand hover:bg-brand-deep px-5 py-3 text-sm font-bold text-on-brand">
           Send me a new link
         </Link>
       </div>

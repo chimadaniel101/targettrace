@@ -29,8 +29,8 @@ export default async function StaffChat({ params }: { params: Promise<{ id: stri
           initial={c.messages.map((m) => ({ id: m.id, sender: m.sender as "CUSTOMER" | "BOT" | "OPERATOR", body: m.body, at: m.createdAt.toISOString() }))}
           initialState={{ mode: c.mode, needsHuman: c.needsHuman, status: c.status }}
         />
-        <aside className="h-fit rounded-3xl border border-line bg-card p-5 text-sm">
-          <h2 className="font-black">Customer request</h2>
+        <aside className="h-fit rounded-xl border border-line bg-card p-5 text-sm">
+          <h2 className="font-semibold">Customer request</h2>
           {c.job ? (
             <dl className="mt-3 space-y-2">
               <div><dt className="text-faint">Looking for</dt><dd className="font-medium">{c.job.service.name} in {c.job.location.city}</dd></div>

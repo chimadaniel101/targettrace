@@ -26,20 +26,20 @@ async function Content({ searchParams }: { searchParams: Params }) {
 
   if (!valid) {
     return (
-      <div className="space-y-4 rounded-3xl border border-line bg-card p-6">
-        <h1 className="text-2xl font-black">This link has expired</h1>
+      <div className="space-y-4 rounded-xl border border-line bg-card p-6">
+        <h1 className="text-2xl font-semibold">This link has expired</h1>
         <p className="text-sm text-muted">
           Confirmation links work once and for 24 hours. If you already confirmed, you&apos;re all set. Otherwise sign in and we&apos;ll show you a button to send a new one.
         </p>
-        <Link href="/signin" className="inline-block rounded-xl bg-gradient-to-r from-brand to-brand-deep px-5 py-3 text-sm font-bold text-on-brand">
+        <Link href="/signin" className="inline-block rounded-xl bg-brand hover:bg-brand-deep px-5 py-3 text-sm font-bold text-on-brand">
           Sign in
         </Link>
       </div>
     );
   }
   return (
-    <div className="space-y-4 rounded-3xl border border-line bg-card p-6">
-      <h1 className="text-2xl font-black">Confirm your email</h1>
+    <div className="space-y-4 rounded-xl border border-line bg-card p-6">
+      <h1 className="text-2xl font-semibold">Confirm your email</h1>
       <p className="text-sm text-muted">Hi {row!.user.name.split(" ")[0]}, one click and your email address is confirmed.</p>
       <ConfirmEmailButton token={token} />
     </div>

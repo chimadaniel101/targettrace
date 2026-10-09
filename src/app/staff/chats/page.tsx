@@ -21,13 +21,13 @@ export default async function StaffChats() {
 
   return (
     <div>
-      <h1 className="text-3xl font-black tracking-tight">Chats</h1>
+      <h1 className="text-3xl font-semibold tracking-tight">Chats</h1>
       <p className="mt-1 text-sm text-muted">Chats that need a person are at the top.</p>
 
       {chats.length === 0 ? (
-        <p className="mt-8 rounded-2xl border border-dashed border-line-hi p-8 text-center text-muted">No conversations yet.</p>
+        <p className="mt-8 rounded-xl border border-dashed border-line-hi p-8 text-center text-muted">No conversations yet.</p>
       ) : (
-        <ul className="mt-6 divide-y divide-line overflow-hidden rounded-2xl border border-line">
+        <ul className="mt-6 divide-y divide-line overflow-hidden rounded-xl border border-line">
           {chats.map((c) => {
             const last = c.messages[0];
             return (

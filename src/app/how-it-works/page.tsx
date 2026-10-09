@@ -4,7 +4,7 @@ export const metadata = { title: "How it works — TargetTrace" };
 
 const customer = [
   { t: "Pick your job", d: "Choose a trade and the exact work you need." },
-  { t: "Choose your city", d: "We show you qualified workers near you." },
+  { t: "Choose your city", d: "We show you verified workers near you." },
   { t: "Get it done", d: "Contact the worker you like and agree the work." },
 ];
 const worker = [
@@ -13,17 +13,17 @@ const worker = [
   { t: "Get verified", d: "Our team reviews you. Once approved, customers can find you." },
 ];
 
-function Col({ title, items, tone }: { title: string; items: typeof customer; tone: string }) {
+function Col({ title, items }: { title: string; items: typeof customer }) {
   return (
-    <div className="rounded-3xl border border-line bg-card p-7">
-      <h2 className="text-2xl font-bold">{title}</h2>
-      <ol className="mt-6 space-y-6">
+    <div className="rounded-xl border border-line bg-card p-7">
+      <h2 className="text-xl">{title}</h2>
+      <ol className="mt-6 divide-y divide-line">
         {items.map((s, i) => (
-          <li key={s.t} className="flex gap-4">
-            <span className={`grid h-9 w-9 shrink-0 place-items-center rounded-full font-bold ${tone}`}>{i + 1}</span>
+          <li key={s.t} className="flex gap-5 py-5 first:pt-0 last:pb-0">
+            <span className="pt-0.5 font-mono text-sm text-brand-text">0{i + 1}</span>
             <div>
-              <h3 className="font-semibold">{s.t}</h3>
-              <p className="text-muted">{s.d}</p>
+              <h3 className="text-base">{s.t}</h3>
+              <p className="mt-1 text-[15px] text-muted">{s.d}</p>
             </div>
           </li>
         ))}
@@ -35,14 +35,15 @@ function Col({ title, items, tone }: { title: string; items: typeof customer; to
 export default function HowItWorks() {
   return (
     <main className="mx-auto w-full max-w-6xl flex-1 px-5 py-14">
-      <h1 className="text-4xl font-black tracking-tight md:text-5xl">How TargetTrace works</h1>
+      <p className="eyebrow">How it works</p>
+      <h1 className="mt-3 text-4xl">How TargetTrace works</h1>
       <div className="mt-10 grid gap-5 md:grid-cols-2">
-        <Col title="For customers" items={customer} tone="bg-brand/20 text-brand-text" />
-        <Col title="For workers" items={worker} tone="bg-emerald-500/25 text-emerald-700 dark:text-emerald-200" />
+        <Col title="For customers" items={customer} />
+        <Col title="For workers" items={worker} />
       </div>
-      <div className="mt-10 flex gap-3">
-        <Link href="/find" className="rounded-xl bg-fg px-5 py-3 font-semibold text-bg hover:opacity-90">Find a worker</Link>
-        <Link href="/workers" className="rounded-xl border border-line-hi px-5 py-3 font-semibold hover:bg-card-hi">Register as a worker</Link>
+      <div className="mt-10 flex flex-wrap gap-3">
+        <Link href="/find" className="rounded-lg bg-brand px-5 py-2.5 text-sm font-semibold text-on-brand transition-colors hover:bg-brand-deep">Find a worker</Link>
+        <Link href="/workers" className="rounded-lg border border-line-hi px-5 py-2.5 text-sm font-semibold transition-colors hover:bg-card-hi">Register as a worker</Link>
       </div>
     </main>
   );

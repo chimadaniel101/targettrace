@@ -26,15 +26,15 @@ export default async function StaffHome() {
 
   return (
     <div>
-      <h1 className="text-3xl font-black tracking-tight">Staff overview</h1>
+      <h1 className="text-3xl font-semibold tracking-tight">Staff overview</h1>
       <div className="mt-6 grid gap-4 sm:grid-cols-2">
         {cards.map((c) => (
           <Link
             key={c.label}
             href={c.href}
-            className={`rounded-3xl border p-6 transition hover:border-line-hi ${c.hot ? "border-brand/50 bg-brand/5" : "border-line bg-card"}`}
+            className={`rounded-xl border p-6 transition hover:border-line-hi ${c.hot ? "border-brand/50 bg-brand/5" : "border-line bg-card"}`}
           >
-            <div className="text-4xl font-black">{c.n}</div>
+            <div className="text-4xl font-semibold">{c.n}</div>
             <div className="mt-2 font-bold">{c.label}</div>
             <div className="mt-1 text-sm text-muted">{c.hint}</div>
           </Link>

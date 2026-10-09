@@ -39,7 +39,7 @@ export default async function StaffWorkers({ searchParams }: { searchParams: Par
 
   return (
     <div>
-      <h1 className="text-3xl font-black tracking-tight">Workers</h1>
+      <h1 className="text-3xl font-semibold tracking-tight">Workers</h1>
       <div className="mt-5 flex flex-wrap gap-2 text-sm font-semibold">
         {FILTERS.map((f) => (
           <Link
@@ -53,9 +53,9 @@ export default async function StaffWorkers({ searchParams }: { searchParams: Par
       </div>
 
       {workers.length === 0 ? (
-        <p className="mt-8 rounded-2xl border border-dashed border-line-hi p-8 text-center text-muted">Nobody here.</p>
+        <p className="mt-8 rounded-xl border border-dashed border-line-hi p-8 text-center text-muted">Nobody here.</p>
       ) : (
-        <div className="mt-6 overflow-x-auto rounded-2xl border border-line">
+        <div className="mt-6 overflow-x-auto rounded-xl border border-line">
           <table className="w-full min-w-[720px] text-left text-sm">
             <thead className="bg-card text-xs uppercase tracking-wide text-faint">
               <tr>

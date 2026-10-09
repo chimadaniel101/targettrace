@@ -40,7 +40,7 @@ export default async function StaffWorker({ params }: { params: Promise<{ id: st
     <div className="space-y-6">
       <Link href="/staff/workers" className="text-sm text-muted hover:text-fg">← All workers</Link>
       <div className="flex flex-wrap items-center gap-3">
-        <h1 className="text-3xl font-black tracking-tight">{w.businessName || w.user.name}</h1>
+        <h1 className="text-3xl font-semibold tracking-tight">{w.businessName || w.user.name}</h1>
         {w.user.suspended && <span className="rounded-full bg-red-500/15 px-3 py-1 text-sm font-bold text-red-500">Suspended</span>}
         <span className="rounded-full bg-card-hi px-3 py-1 text-sm font-bold">
           {w.verification === "PENDING" ? "Waiting for review" : w.verification === "VERIFIED" ? "Verified" : "Not submitted"}
@@ -48,8 +48,8 @@ export default async function StaffWorker({ params }: { params: Promise<{ id: st
       </div>
 
       <div className="grid gap-6 lg:grid-cols-2">
-        <section className="rounded-3xl border border-line bg-card p-6">
-          <h2 className="text-lg font-black">Details</h2>
+        <section className="rounded-xl border border-line bg-card p-6">
+          <h2 className="text-lg font-semibold">Details</h2>
           <dl className="mt-4 space-y-2 text-sm">
             {rows.map(([k, v]) => (
               <div key={k} className="flex justify-between gap-4 border-b border-line pb-2 last:border-0">
@@ -66,8 +66,8 @@ export default async function StaffWorker({ params }: { params: Promise<{ id: st
           )}
         </section>
 
-        <section className="rounded-3xl border border-line bg-card p-6">
-          <h2 className="text-lg font-black">Documents ({w.qualifications.length})</h2>
+        <section className="rounded-xl border border-line bg-card p-6">
+          <h2 className="text-lg font-semibold">Documents ({w.qualifications.length})</h2>
           {w.qualifications.length === 0 ? (
             <p className="mt-4 rounded-xl border border-dashed border-line-hi p-4 text-sm text-muted">Nothing uploaded yet.</p>
           ) : (
@@ -95,8 +95,8 @@ export default async function StaffWorker({ params }: { params: Promise<{ id: st
         </section>
       </div>
 
-      <section className="rounded-3xl border border-line bg-card p-6">
-        <h2 className="mb-4 text-lg font-black">Decision</h2>
+      <section className="rounded-xl border border-line bg-card p-6">
+        <h2 className="mb-4 text-lg font-semibold">Decision</h2>
         <WorkerReviewActions
           workerId={w.id}
           verification={w.verification}

@@ -4,7 +4,7 @@ import { useState } from "react";
 import Link from "next/link";
 
 const btn =
-  "rounded-xl bg-gradient-to-r from-brand to-brand-deep px-5 py-3 text-sm font-bold text-on-brand transition hover:opacity-90 disabled:opacity-50";
+  "rounded-xl bg-brand hover:bg-brand-deep px-5 py-3 text-sm font-bold text-on-brand transition hover:opacity-90 disabled:opacity-50";
 
 export function ConfirmEmailButton({ token }: { token: string }) {
   const [busy, setBusy] = useState(false);

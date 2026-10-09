@@ -18,24 +18,23 @@ export default function Header() {
   const active = (href: string) => (href === "/" ? path === "/" : path.startsWith(href));
 
   return (
-    <header className="sticky top-0 z-30 border-b border-line bg-header backdrop-blur-xl">
-      <div className="mx-auto flex max-w-6xl items-center justify-between gap-4 px-5 py-3">
-        <Link href="/" className="flex items-center gap-2 text-lg font-extrabold tracking-tight">
+    <header className="sticky top-0 z-30 border-b border-line bg-header backdrop-blur">
+      <div className="mx-auto flex h-16 max-w-6xl items-stretch justify-between gap-6 px-5">
+        <Link href="/" className="flex items-center gap-2.5" aria-label="TargetTrace home">
           {/* transparent logo: white-and-gold on dark pages, near-black-and-gold on light pages */}
-          <Image src="/logo-mark-dark.png" alt="" width={42} height={36} priority className="hidden h-9 w-auto dark:block" />
-          <Image src="/logo-mark-light.png" alt="" width={42} height={36} priority className="h-9 w-auto dark:hidden" />
-          TargetTrace
+          <Image src="/logo-mark-dark.png" alt="" width={36} height={31} priority className="hidden h-8 w-auto dark:block" />
+          <Image src="/logo-mark-light.png" alt="" width={36} height={31} priority className="h-8 w-auto dark:hidden" />
+          <span className="text-[17px] font-semibold tracking-tight">TargetTrace</span>
         </Link>
 
-        <nav className="hidden items-center gap-1 rounded-full border border-line bg-card p-1 text-sm md:flex">
+        <nav className="hidden items-stretch gap-1 text-[14px] font-medium md:flex" aria-label="Main">
           {tabs.map((t) => (
             <Link
               key={t.href}
               href={t.href}
-              className={`rounded-full px-4 py-1.5 font-medium outline-none transition-colors duration-150 ${
-                active(t.href)
-                  ? "bg-fg text-bg"
-                  : "text-muted hover:bg-brand/20 hover:text-fg focus-visible:bg-brand/20 focus-visible:text-fg"
+              aria-current={active(t.href) ? "page" : undefined}
+              className={`flex items-center border-b-2 px-3.5 transition-colors ${
+                active(t.href) ? "border-brand text-fg" : "border-transparent text-muted hover:text-fg"
               }`}
             >
               {t.label}
@@ -43,17 +42,20 @@ export default function Header() {
           ))}
         </nav>
 
-        <ThemeToggle />
+        <div className="flex items-center">
+          <ThemeToggle />
+        </div>
       </div>
 
-      {/* mobile tabs */}
-      <nav className="flex gap-1 overflow-x-auto px-4 pb-2 text-sm md:hidden">
+      {/* phones: the same links in a scrollable row */}
+      <nav className="flex overflow-x-auto border-t border-line px-3 text-[14px] font-medium md:hidden" aria-label="Main (phone)">
         {tabs.map((t) => (
           <Link
             key={t.href}
             href={t.href}
-            className={`whitespace-nowrap rounded-full px-3.5 py-1.5 transition-colors ${
-              active(t.href) ? "bg-fg text-bg" : "bg-card text-muted hover:bg-brand/20 hover:text-fg active:bg-brand/20"
+            aria-current={active(t.href) ? "page" : undefined}
+            className={`whitespace-nowrap border-b-2 px-3 py-2.5 ${
+              active(t.href) ? "border-brand text-fg" : "border-transparent text-muted"
             }`}
           >
             {t.label}

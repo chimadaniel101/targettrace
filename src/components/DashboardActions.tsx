@@ -58,7 +58,7 @@ export function UploadForm() {
           className={`${field} file:mr-3 file:rounded-lg file:border-0 file:bg-card-hi file:px-3 file:py-1.5 file:text-sm file:font-semibold file:text-fg`}
           aria-label="Document file"
         />
-        <button disabled={busy} className="rounded-xl bg-gradient-to-r from-brand to-brand-deep px-5 py-2.5 text-sm font-bold text-on-brand disabled:opacity-50">
+        <button disabled={busy} className="rounded-xl bg-brand hover:bg-brand-deep px-5 py-2.5 text-sm font-bold text-on-brand disabled:opacity-50">
           {busy ? "Uploading…" : "Upload"}
         </button>
       </div>

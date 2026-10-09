@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useState } from "react";
+import { Moon, Sun } from "lucide-react";
 
 type Theme = "dark" | "light";
 type ThemeApi = { apply: () => Theme; toggle: () => Theme; next: () => number };
@@ -45,9 +46,9 @@ export default function ThemeToggle() {
       onClick={flip}
       aria-label={theme === "light" ? "Switch to dark mode" : "Switch to light mode"}
       title={theme === "light" ? "Dark mode" : "Light mode"}
-      className="grid h-9 w-9 place-items-center rounded-full border border-line bg-card text-base transition hover:bg-card-hi"
+      className="grid h-9 w-9 place-items-center rounded-lg border border-line bg-card text-muted transition-colors hover:bg-card-hi hover:text-fg"
     >
-      {theme === null ? "" : theme === "light" ? "🌙" : "☀️"}
+      {theme === null ? null : theme === "light" ? <Moon size={17} strokeWidth={1.75} aria-hidden="true" /> : <Sun size={17} strokeWidth={1.75} aria-hidden="true" />}
     </button>
   );
 }

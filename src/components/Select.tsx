@@ -1,8 +1,8 @@
 "use client";
 
-import { useEffect, useId, useMemo, useRef, useState } from "react";
+import { useEffect, useId, useMemo, useRef, useState, type ReactNode } from "react";
 
-export type Option = { value: string; label: string; icon?: string };
+export type Option = { value: string; label: string; icon?: ReactNode };
 
 type Props = {
   name: string;
@@ -15,7 +15,7 @@ type Props = {
 };
 
 // A styled dropdown that still works inside normal <form>s (it submits through a hidden input).
-export default function Select({ name, options, placeholder = "Choose…", required, defaultValue = "", searchable, id }: Props) {
+export default function Select({ name, options, placeholder = "Chooseâ€¦", required, defaultValue = "", searchable, id }: Props) {
   const autoId = useId();
   const baseId = id ?? autoId;
   const listId = `${baseId}-list`;
@@ -128,7 +128,7 @@ export default function Select({ name, options, placeholder = "Choose…", requi
         aria-expanded={open}
         aria-controls={listId}
         onClick={() => (open ? close() : openList())}
-        className={`flex w-full items-center justify-between gap-2 rounded-xl border bg-card px-3.5 py-2.5 text-left text-sm outline-none transition ${
+        className={`flex w-full items-center justify-between gap-2 rounded-lg border bg-card px-3.5 py-2.5 text-left text-sm outline-none transition-colors ${
           open ? "border-brand" : "border-line hover:border-line-hi focus:border-brand"
         }`}
       >
@@ -143,7 +143,7 @@ export default function Select({ name, options, placeholder = "Choose…", requi
 
       {open && (
         <div
-          className={`absolute left-0 right-0 z-50 overflow-hidden rounded-2xl border border-line-hi bg-bg shadow-2xl ${
+          className={`absolute left-0 right-0 z-50 overflow-hidden rounded-lg border border-line-hi bg-card ${
             dropUp ? "bottom-full mb-2" : "top-full mt-2"
           }`}
         >
@@ -156,11 +156,11 @@ export default function Select({ name, options, placeholder = "Choose…", requi
                   setQuery(e.target.value);
                   setActive(0);
                 }}
-                placeholder="Type to search…"
+                placeholder="Type to searchâ€¦"
                 aria-label="Search options"
                 aria-controls={listId}
                 aria-activedescendant={filtered[active] ? `${baseId}-opt-${active}` : undefined}
-                className="w-full rounded-lg bg-card px-3 py-2 text-sm text-fg outline-none placeholder:text-faint"
+                className="w-full rounded-md bg-card-hi px-3 py-2 text-sm text-fg outline-none placeholder:text-faint"
               />
             </div>
           )}
@@ -177,11 +177,11 @@ export default function Select({ name, options, placeholder = "Choose…", requi
                   aria-selected={isSel}
                   onMouseEnter={() => setActive(i)}
                   onClick={() => choose(o)}
-                  className={`flex cursor-pointer items-center gap-2.5 rounded-xl px-3 py-2.5 text-sm ${
-                    i === active ? "bg-brand/15 text-fg" : "text-soft"
+                  className={`flex cursor-pointer items-center gap-2.5 rounded-md px-3 py-2.5 text-sm ${
+                    i === active ? "bg-card-hi text-fg" : "text-soft"
                   } ${isSel ? "font-semibold" : ""}`}
                 >
-                  {o.icon && <span aria-hidden="true" className="w-5 text-center text-base">{o.icon}</span>}
+                  {o.icon && <span aria-hidden="true" className="grid w-5 place-items-center text-muted">{o.icon}</span>}
                   <span className="flex-1 truncate">{o.label}</span>
                   {isSel && (
                     <svg aria-hidden="true" viewBox="0 0 20 20" className="h-4 w-4 text-brand-text" fill="currentColor">

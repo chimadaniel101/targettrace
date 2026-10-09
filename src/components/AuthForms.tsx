@@ -4,7 +4,8 @@ import { useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { PLANS } from "@/lib/plans";
-import { SERVICE_ICONS } from "@/lib/icons";
+import { MapPin } from "lucide-react";
+import { TradeIcon } from "./TradeIcon";
 import Select from "./Select";
 
 type Props = {
@@ -15,21 +16,21 @@ type Props = {
 };
 
 const input =
-  "w-full rounded-xl border border-line bg-card px-3.5 py-2.5 text-sm text-fg outline-none placeholder:text-faint focus:border-brand";
-const label = "mb-1.5 block text-sm font-semibold";
+  "w-full rounded-lg border border-line bg-card px-3.5 py-2.5 text-sm text-fg outline-none placeholder:text-faint focus:border-brand";
+const label = "mb-1.5 block text-sm font-medium";
 const btn =
-  "w-full rounded-xl bg-gradient-to-r from-brand to-brand-deep px-5 py-3 font-bold text-on-brand transition hover:opacity-90 disabled:opacity-50";
+  "w-full rounded-lg bg-brand hover:bg-brand-deep px-5 py-3 font-bold text-on-brand transition hover:opacity-90 disabled:opacity-50";
 
 export default function AuthForms({ services, cities, initialMode, initialPlan }: Props) {
   const [mode, setMode] = useState(initialMode);
   return (
     <div className="mx-auto w-full max-w-2xl">
-      <div className="mb-6 grid grid-cols-2 gap-1 rounded-2xl border border-line bg-card p-1 text-sm font-semibold">
+      <div className="mb-6 grid grid-cols-2 gap-1 rounded-lg border border-line bg-card p-1 text-sm font-semibold">
         {(["signin", "register"] as const).map((m) => (
           <button
             key={m}
             onClick={() => setMode(m)}
-            className={`rounded-xl px-4 py-2.5 transition ${mode === m ? "bg-fg text-bg" : "text-muted hover:text-fg"}`}
+            className={`rounded-md px-4 py-2.5 transition-colors ${mode === m ? "bg-brand text-on-brand" : "text-muted hover:text-fg"}`}
           >
             {m === "signin" ? "Sign in" : "Register as a worker"}
           </button>
@@ -66,8 +67,8 @@ function SignIn() {
   }
 
   return (
-    <form onSubmit={submit} className="space-y-4 rounded-3xl border border-line bg-card p-6">
-      <h1 className="text-2xl font-black">Welcome back</h1>
+    <form onSubmit={submit} className="space-y-4 rounded-xl border border-line bg-card p-6">
+      <h1 className="text-2xl font-semibold">Welcome back</h1>
       <div>
         <label className={label} htmlFor="email">Email</label>
         <input id="email" name="email" type="email" autoComplete="email" required className={input} />
@@ -128,8 +129,8 @@ function Register({ services, cities, initialPlan }: Pick<Props, "services" | "c
       {error && <p role="alert" className="rounded-xl bg-red-500/10 px-4 py-3 text-sm text-red-500">{error}</p>}
       {notes.length > 0 && <p className="text-sm text-amber-500">{notes.join(" ")}</p>}
 
-      <section className="rounded-3xl border border-line bg-card p-6">
-        <h2 className="text-xl font-black">1. Choose your plan</h2>
+      <section className="rounded-xl border border-line bg-card p-6">
+        <h2 className="text-xl font-semibold">1. Choose your plan</h2>
         <div className="mt-4 grid gap-3 sm:grid-cols-3">
           {PLANS.map((p) => (
             <button
@@ -137,8 +138,8 @@ function Register({ services, cities, initialPlan }: Pick<Props, "services" | "c
               key={p.id}
               onClick={() => setPlan(p.id)}
               aria-pressed={plan === p.id}
-              className={`rounded-2xl border p-4 text-left transition ${
-                plan === p.id ? "border-brand bg-brand/10" : "border-line hover:border-line-hi"
+              className={`rounded-lg border p-4 text-left transition-colors ${
+                plan === p.id ? "border-brand bg-card-hi" : "border-line hover:border-line-hi"
               }`}
             >
               <div className="font-bold">{p.name}</div>
@@ -149,8 +150,8 @@ function Register({ services, cities, initialPlan }: Pick<Props, "services" | "c
         </div>
       </section>
 
-      <section className="space-y-4 rounded-3xl border border-line bg-card p-6">
-        <h2 className="text-xl font-black">2. Your account</h2>
+      <section className="space-y-4 rounded-xl border border-line bg-card p-6">
+        <h2 className="text-xl font-semibold">2. Your account</h2>
         <div className="grid gap-4 sm:grid-cols-2">
           <div>
             <label className={label} htmlFor="name">Full name</label>
@@ -171,8 +172,8 @@ function Register({ services, cities, initialPlan }: Pick<Props, "services" | "c
         </div>
       </section>
 
-      <section className="space-y-4 rounded-3xl border border-line bg-card p-6">
-        <h2 className="text-xl font-black">3. Your work</h2>
+      <section className="space-y-4 rounded-xl border border-line bg-card p-6">
+        <h2 className="text-xl font-semibold">3. Your work</h2>
         <div className="grid gap-4 sm:grid-cols-2">
           <div>
             <label className={label} htmlFor="service">Your trade</label>
@@ -182,7 +183,7 @@ function Register({ services, cities, initialPlan }: Pick<Props, "services" | "c
               required
               placeholder="Choose your trade"
               searchable
-              options={services.map((s) => ({ value: s.slug, label: s.name, icon: SERVICE_ICONS[s.slug] ?? "🔧" }))}
+              options={services.map((s) => ({ value: s.slug, label: s.name, icon: <TradeIcon slug={s.slug} size={16} /> }))}
             />
           </div>
           <div>
@@ -192,7 +193,7 @@ function Register({ services, cities, initialPlan }: Pick<Props, "services" | "c
               name="city"
               required
               placeholder="Choose your city"
-              options={cities.map((c) => ({ value: c, label: c, icon: "📍" }))}
+              options={cities.map((c) => ({ value: c, label: c, icon: <MapPin size={16} strokeWidth={1.75} aria-hidden="true" /> }))}
             />
           </div>
           <div>
@@ -222,9 +223,9 @@ function Register({ services, cities, initialPlan }: Pick<Props, "services" | "c
         </div>
       </section>
 
-      <section className="space-y-4 rounded-3xl border border-line bg-card p-6">
+      <section className="space-y-4 rounded-xl border border-line bg-card p-6">
         <div>
-          <h2 className="text-xl font-black">4. Your qualifications</h2>
+          <h2 className="text-xl font-semibold">4. Your qualifications</h2>
           <p className="mt-1 text-sm text-muted">
             Certificates, licences, ID or photos of past work. PDF, JPG or PNG, up to 5 MB each. Only you and the TargetTrace team can see them. You can also add them later.
           </p>

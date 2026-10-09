@@ -2,6 +2,7 @@
 
 import { useCallback, useEffect, useRef, useState } from "react";
 import Image from "next/image";
+import { MessageSquare, Send, X } from "lucide-react";
 import { usePathname } from "next/navigation";
 
 type Msg = { id: string; sender: "CUSTOMER" | "BOT" | "OPERATOR"; body: string };
@@ -13,7 +14,7 @@ type Worker = {
 const GREETING: Msg = {
   id: "greeting",
   sender: "BOT",
-  body: "Hi! 👋 Tell me what you need and where. For example: “I need an engineer in Lagos”.",
+  body: "Hello. Tell me what you need and where. For example: “I need an engineer in Lagos”.",
 };
 const planLabel: Record<string, string> = { FREE: "", PROFESSIONAL: "Independent pro", BUSINESS: "Business" };
 
@@ -104,18 +105,18 @@ export default function ChatWidget() {
   return (
     <>
       {open && (
-        <div className="fixed bottom-24 right-4 z-50 flex h-[min(600px,78vh)] w-[min(380px,calc(100vw-2rem))] animate-fade-up flex-col overflow-hidden rounded-3xl border border-line-hi bg-bg shadow-2xl">
-          <div className="flex items-center justify-between bg-gradient-to-r from-brand to-brand-deep px-4 py-3 text-on-brand">
+        <div className="fixed bottom-24 right-4 z-50 flex h-[min(600px,78vh)] w-[min(380px,calc(100vw-2rem))] animate-fade-up flex-col overflow-hidden rounded-xl border border-line-hi bg-card">
+          <div className="flex items-center justify-between border-b border-line bg-section px-4 py-3">
             <div className="flex items-center gap-3">
-              <Image src="/logo-mark.png" alt="" width={36} height={36} className="h-9 w-9 rounded-lg" />
+              <Image src="/logo-mark-dark.png" alt="" width={36} height={31} className="hidden h-7 w-auto dark:block" /><Image src="/logo-mark-light.png" alt="" width={36} height={31} className="h-7 w-auto dark:hidden" />
               <div>
-                <div className="font-bold">TargetTrace assistant</div>
-                <div className="flex items-center gap-1.5 text-xs text-on-brand/70">
-                  <span className="h-1.5 w-1.5 rounded-full bg-emerald-300" /> Online 24/7
+                <div className="text-sm font-semibold">TargetTrace assistant</div>
+                <div className="flex items-center gap-1.5 text-xs text-muted">
+                  <span className="h-1.5 w-1.5 rounded-full bg-emerald-500" /> Online 24/7
                 </div>
               </div>
             </div>
-            <button onClick={() => setOpen(false)} aria-label="Close chat" className="rounded-full px-2 py-1 text-lg hover:bg-black/10">✕</button>
+            <button onClick={() => setOpen(false)} aria-label="Close chat" className="grid h-8 w-8 place-items-center rounded-md text-muted hover:bg-card-hi hover:text-fg"><X size={18} strokeWidth={1.75} aria-hidden="true" /></button>
           </div>
 
           <div className="flex-1 space-y-3 overflow-y-auto px-4 py-4">
@@ -123,10 +124,10 @@ export default function ChatWidget() {
               <div key={m.id}>
                 <div className={`flex ${m.sender === "CUSTOMER" ? "justify-end" : "justify-start"}`}>
                   <div
-                    className={`max-w-[85%] whitespace-pre-wrap rounded-2xl px-3.5 py-2 text-sm ${
+                    className={`max-w-[85%] whitespace-pre-wrap rounded-lg px-3.5 py-2 text-sm ${
                       m.sender === "CUSTOMER"
-                        ? "rounded-br-sm bg-gradient-to-r from-brand to-brand-deep text-on-brand"
-                        : "rounded-bl-sm border border-line bg-card text-fg"
+                        ? "bg-brand text-on-brand"
+                        : "border border-line bg-card-hi text-fg"
                     }`}
                   >
                     {m.sender === "OPERATOR" && <div className="mb-0.5 text-xs font-semibold text-emerald-500">TargetTrace team</div>}
@@ -134,10 +135,10 @@ export default function ChatWidget() {
                   </div>
                 </div>
                 {cards[m.id]?.map((w) => (
-                  <div key={w.id} className="mt-2 max-w-[85%] rounded-2xl border border-line bg-card p-3 text-sm">
+                  <div key={w.id} className="mt-2 max-w-[85%] rounded-xl border border-line bg-card p-3 text-sm">
                     <div className="flex items-center justify-between gap-2">
                       <div className="font-semibold">{w.name}</div>
-                      <span className="rounded-full bg-emerald-500/15 px-2 py-0.5 text-xs font-semibold text-emerald-600 dark:text-emerald-400">Verified</span>
+                      <span className="rounded-md bg-emerald-500/15 px-2 py-0.5 text-xs font-semibold text-emerald-600 dark:text-emerald-400">Verified</span>
                     </div>
                     <div className="text-muted">
                       {w.service} · {w.city}
@@ -145,7 +146,7 @@ export default function ChatWidget() {
                     </div>
                     <div className="mt-1 text-xs text-faint">
                       {w.yearsExp} yrs experience
-                      {w.rating != null ? ` · ⭐ ${w.rating}` : ""}
+                      {w.rating != null ? ` · rated ${w.rating}` : ""}
                       {w.priceFrom != null ? ` · from ₦${w.priceFrom.toLocaleString()}` : ""}
                     </div>
                   </div>
@@ -154,7 +155,7 @@ export default function ChatWidget() {
             ))}
             {busy && (
               <div className="flex">
-                <div className="rounded-2xl rounded-bl-sm border border-line bg-card px-3.5 py-2 text-sm text-muted">Typing…</div>
+                <div className="rounded-lg border border-line bg-card-hi px-3.5 py-2 text-sm text-muted">Typing…</div>
               </div>
             )}
             <div ref={endRef} />
@@ -163,7 +164,7 @@ export default function ChatWidget() {
           {msgs.length <= 1 && (
             <div className="flex flex-wrap gap-2 px-4 pb-2">
               {["I need an engineer in Lagos", "Find me a plumber in Abuja", "I need a tiler in Ibadan"].map((q) => (
-                <button key={q} onClick={() => send(q)} className="rounded-full border border-line px-3 py-1 text-xs text-soft hover:border-line-hi">
+                <button key={q} onClick={() => send(q)} className="rounded-md border border-line px-2.5 py-1 text-xs text-soft hover:bg-card-hi">
                   {q}
                 </button>
               ))}
@@ -179,13 +180,13 @@ export default function ChatWidget() {
               onChange={(e) => setInput(e.target.value)}
               placeholder="Type your message…"
               maxLength={2000}
-              className="min-w-0 flex-1 rounded-xl border border-line bg-card px-3.5 py-2.5 text-sm text-fg outline-none placeholder:text-faint focus:border-brand"
+              className="min-w-0 flex-1 rounded-lg border border-line bg-card px-3.5 py-2.5 text-sm text-fg outline-none placeholder:text-faint focus:border-brand"
             />
             <button
               disabled={busy || !input.trim()}
-              className="rounded-xl bg-gradient-to-r from-brand to-brand-deep px-4 text-sm font-bold text-on-brand disabled:opacity-40"
+              className="grid w-10 place-items-center rounded-lg bg-brand text-on-brand hover:bg-brand-deep disabled:opacity-40"
             >
-              Send
+              <Send size={16} strokeWidth={1.75} aria-label="Send" />
             </button>
           </form>
         </div>
@@ -194,9 +195,10 @@ export default function ChatWidget() {
       <button
         onClick={() => setOpen((o) => !o)}
         aria-label={open ? "Close chat" : "Open chat"}
-        className="fixed bottom-5 right-4 z-50 flex items-center gap-2 rounded-full bg-gradient-to-r from-brand to-brand-deep px-5 py-3 font-bold text-on-brand shadow-xl shadow-brand/30 transition hover:scale-105"
+        className="fixed bottom-5 right-4 z-50 flex items-center gap-2 rounded-lg bg-brand px-4 py-2.5 text-sm font-semibold text-on-brand transition-colors hover:bg-brand-deep"
       >
-        {open ? "✕ Close" : "💬 Chat with us"}
+        {open ? <X size={16} strokeWidth={2} aria-hidden="true" /> : <MessageSquare size={16} strokeWidth={2} aria-hidden="true" />}
+        {open ? "Close" : "Chat with us"}
       </button>
     </>
   );

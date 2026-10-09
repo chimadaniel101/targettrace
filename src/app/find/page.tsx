@@ -29,7 +29,7 @@ async function Results({ searchParams }: { searchParams: Params }) {
 
   return (
     <>
-      <h1 className="text-3xl font-bold capitalize">{label || "All workers"}</h1>
+      <h1 className="text-3xl first-letter:uppercase">{label || "All workers"}</h1>
       {workers.length === 0 ? (
         <div className="mt-8 rounded-xl border border-dashed border-line-hi bg-card p-10 text-center">
           <p className="text-lg font-semibold">No verified workers here yet.</p>
