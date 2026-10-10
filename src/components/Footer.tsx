@@ -59,7 +59,10 @@ export default function Footer() {
       <div className="border-t border-line">
         <div className="mx-auto flex max-w-6xl flex-wrap items-center justify-between gap-2 px-5 py-5 text-[13px] text-faint">
           <span>© TargetTrace. All rights reserved.</span>
-          <span>Serving Lagos, Abuja, Port Harcourt, Ibadan, Kano and Enugu.</span>
+          <span className="flex flex-wrap gap-x-5 gap-y-1">
+            <Link href="/privacy" className="hover:text-fg">Privacy policy</Link>
+            <Link href="/terms" className="hover:text-fg">Terms and conditions</Link>
+          </span>
         </div>
       </div>
     </footer>

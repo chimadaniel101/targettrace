@@ -248,6 +248,9 @@ function Register({ services, cities, initialPlan }: Pick<Props, "services" | "c
         </p>
       </section>
 
+      <p className="text-sm text-muted">
+        By creating an account you agree to our <Link href="/terms" className="font-medium text-brand-text underline underline-offset-4">terms</Link> and confirm you have read our <Link href="/privacy" className="font-medium text-brand-text underline underline-offset-4">privacy policy</Link>.
+      </p>
       <button disabled={busy} className={btn}>{busy ? "Creating your account…" : "Create my account"}</button>
     </form>
   );
