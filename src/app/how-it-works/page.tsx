@@ -15,7 +15,7 @@ const worker = [
 
 function Col({ title, items }: { title: string; items: typeof customer }) {
   return (
-    <div className="rounded-xl border border-line bg-card p-7">
+    <div data-reveal className="rounded-xl border border-line bg-card p-7">
       <h2 className="text-xl">{title}</h2>
       <ol className="mt-6 divide-y divide-line">
         {items.map((s, i) => (
@@ -35,8 +35,8 @@ function Col({ title, items }: { title: string; items: typeof customer }) {
 export default function HowItWorks() {
   return (
     <main className="mx-auto w-full max-w-6xl flex-1 px-5 py-14">
-      <p className="eyebrow">How it works</p>
-      <h1 className="mt-3 text-4xl">How TargetTrace works</h1>
+      <p data-reveal className="eyebrow">How it works</p>
+      <h1 data-reveal className="mt-3 text-4xl">How TargetTrace works</h1>
       <div className="mt-10 grid gap-5 md:grid-cols-2">
         <Col title="For customers" items={customer} />
         <Col title="For workers" items={worker} />

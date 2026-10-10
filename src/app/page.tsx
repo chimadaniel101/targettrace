@@ -25,15 +25,15 @@ export default async function Home() {
       {/* Hero */}
       <section className="border-b border-line">
         <div className="mx-auto grid max-w-6xl items-start gap-12 px-5 pb-16 pt-14 md:grid-cols-[1fr_1.05fr] md:gap-14 md:pb-24 md:pt-20">
-          <div className="animate-fade-up">
-            <p className="eyebrow">Construction marketplace · Nigeria</p>
-            <h1 className="mt-5 text-4xl leading-[1.1] md:text-[3.25rem]">
+          <div>
+            <p data-reveal className="eyebrow">Construction marketplace · Nigeria</p>
+            <h1 data-reveal className="mt-5 text-4xl leading-[1.1] md:text-[3.25rem]">
               Hire verified tradespeople <span className="text-brand-text">in your city.</span>
             </h1>
-            <p className="mt-5 max-w-md text-[17px] text-muted">
+            <p data-reveal className="mt-5 max-w-md text-[17px] text-muted">
               Tell us what you need built or fixed. We show you plumbers, electricians, masons, engineers and more whose qualifications have been checked.
             </p>
-            <dl className="mt-9 grid max-w-md grid-cols-3 border-t border-line pt-5 text-sm">
+            <dl data-reveal className="mt-9 grid max-w-md grid-cols-3 border-t border-line pt-5 text-sm">
               {[
                 ["Checked", "Qualifications reviewed"],
                 ["Free", "To search and contact"],
@@ -47,7 +47,7 @@ export default async function Home() {
             </dl>
           </div>
 
-          <div className="animate-fade-up [animation-delay:100ms]">
+          <div data-reveal>
             <Picker services={services.map((s) => ({ slug: s.slug, name: s.name }))} cities={cities.map((c) => c.city)} />
           </div>
         </div>
@@ -55,7 +55,7 @@ export default async function Home() {
 
       {/* Trades */}
       <section className="mx-auto w-full max-w-6xl px-5 py-20">
-        <div className="flex flex-wrap items-end justify-between gap-4">
+        <div data-reveal className="flex flex-wrap items-end justify-between gap-4">
           <div>
             <p className="eyebrow">Trades</p>
             <h2 className="mt-3 text-3xl">Every skill your project needs</h2>
@@ -64,7 +64,7 @@ export default async function Home() {
             All services <ArrowRight size={15} aria-hidden="true" />
           </Link>
         </div>
-        <ul className="mt-8 grid grid-cols-2 gap-px overflow-hidden rounded-xl border border-line bg-line md:grid-cols-4">
+        <ul data-reveal className="mt-8 grid grid-cols-2 gap-px overflow-hidden rounded-xl border border-line bg-line md:grid-cols-4">
           {services.slice(0, 8).map((s) => (
             <li key={s.slug} className="bg-card">
               <Link
@@ -82,11 +82,11 @@ export default async function Home() {
       {/* Why */}
       <section className="border-y border-line bg-section">
         <div className="mx-auto w-full max-w-6xl px-5 py-20">
-          <p className="eyebrow">Why TargetTrace</p>
-          <h2 className="mt-3 max-w-xl text-3xl">Built around trust, so you can hire with less guesswork</h2>
+          <p data-reveal className="eyebrow">Why TargetTrace</p>
+          <h2 data-reveal className="mt-3 max-w-xl text-3xl">Built around trust, so you can hire with less guesswork</h2>
           <div className="mt-10 grid gap-px overflow-hidden rounded-xl border border-line bg-line md:grid-cols-2">
             {reasons.map((r) => (
-              <div key={r.t} className="bg-card p-7">
+              <div key={r.t} data-reveal className="bg-card p-7">
                 <r.icon size={22} strokeWidth={1.75} className="text-brand-text" aria-hidden="true" />
                 <h3 className="mt-4 text-lg">{r.t}</h3>
                 <p className="mt-2 text-[15px] text-muted">{r.d}</p>
@@ -98,11 +98,11 @@ export default async function Home() {
 
       {/* How it works */}
       <section className="mx-auto w-full max-w-6xl px-5 py-20">
-        <p className="eyebrow">How it works</p>
-        <h2 className="mt-3 text-3xl">Three steps from problem to person</h2>
+        <p data-reveal className="eyebrow">How it works</p>
+        <h2 data-reveal className="mt-3 text-3xl">Three steps from problem to person</h2>
         <ol className="mt-10 grid gap-10 md:grid-cols-3 md:gap-8">
           {steps.map((s, i) => (
-            <li key={s.t} className="border-t border-line-hi pt-5">
+            <li key={s.t} data-reveal className="border-t border-line-hi pt-5">
               <span className="font-mono text-sm text-brand-text">0{i + 1}</span>
               <h3 className="mt-3 text-lg">{s.t}</h3>
               <p className="mt-2 text-[15px] text-muted">{s.d}</p>

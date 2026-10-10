@@ -11,14 +11,15 @@ export default async function Services() {
 
   return (
     <main className="mx-auto w-full max-w-6xl flex-1 px-5 py-14">
-      <p className="eyebrow">Services</p>
-      <h1 className="mt-3 text-4xl">All trades</h1>
+      <p data-reveal className="eyebrow">Services</p>
+      <h1 data-reveal className="mt-3 text-4xl">All trades</h1>
       <p className="mt-3 max-w-xl text-muted">Pick a trade to see verified workers in your city.</p>
 
       <div className="mt-10 grid gap-px overflow-hidden rounded-xl border border-line bg-line sm:grid-cols-2 lg:grid-cols-3">
         {services.map((s) => (
           <Link
             key={s.id}
+            data-reveal
             href={`/find?service=${s.slug}`}
             className="group flex flex-col bg-card p-6 transition-colors hover:bg-card-hi"
           >

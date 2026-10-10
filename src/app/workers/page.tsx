@@ -7,8 +7,8 @@ export const metadata = { title: "For workers — TargetTrace" };
 export default function ForWorkers() {
   return (
     <main className="mx-auto w-full max-w-6xl flex-1 px-5 py-14">
-      <p className="eyebrow">For workers</p>
-      <h1 className="mt-3 max-w-2xl text-4xl md:text-5xl">
+      <p data-reveal className="eyebrow">For workers</p>
+      <h1 data-reveal className="mt-3 max-w-2xl text-4xl md:text-5xl">
         Looking for jobs? <span className="text-brand-text">Get found.</span>
       </h1>
       <p className="mt-4 max-w-xl text-[17px] text-muted">
@@ -19,6 +19,7 @@ export default function ForWorkers() {
         {PLANS.map((p) => (
           <div
             key={p.id}
+            data-reveal
             className={`relative flex flex-col rounded-xl border p-7 ${
               p.highlight ? "border-brand bg-card-hi" : "border-line bg-card"
             }`}
