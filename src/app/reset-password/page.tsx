@@ -6,7 +6,7 @@ import { ResetForm } from "@/components/PasswordForms";
 
 // The link carries a secret token, so don't let the browser pass this URL on to other sites.
 export const metadata = {
-  title: "Choose a new password — TargetTrace",
+  title: "Choose a new password | TargetTrace",
   referrer: "no-referrer" as const,
   robots: { index: false, follow: false },
 };

@@ -2,7 +2,7 @@ import Link from "next/link";
 import { Check } from "lucide-react";
 import { PLANS, priceLabel } from "@/lib/plans";
 
-export const metadata = { title: "For workers — TargetTrace" };
+export const metadata = { title: "For workers | TargetTrace" };
 
 export default function ForWorkers() {
   return (

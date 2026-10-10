@@ -5,7 +5,7 @@ import { planById, priceLabel } from "@/lib/plans";
 import { LogoutButton, UploadForm } from "@/components/DashboardActions";
 import { ResendEmailButton } from "@/components/EmailVerifyActions";
 
-export const metadata = { title: "My account — TargetTrace" };
+export const metadata = { title: "My account | TargetTrace" };
 
 type Params = Promise<{ [key: string]: string | string[] | undefined }>;
 const first = (v: string | string[] | undefined) => (Array.isArray(v) ? v[0] : v) ?? "";

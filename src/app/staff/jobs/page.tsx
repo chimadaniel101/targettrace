@@ -39,7 +39,7 @@ export default async function StaffJobs() {
               </div>
               <p className="mt-3 line-clamp-3 whitespace-pre-wrap text-muted">{j.description}</p>
               <div className="mt-3 flex flex-wrap gap-x-6 gap-y-1 text-xs">
-                <span><span className="text-faint">Phone:</span> {j.contactPhone ?? "–"}</span>
+                <span><span className="text-faint">Phone:</span> {j.contactPhone ?? "Not given"}</span>
                 {j.budget != null && <span><span className="text-faint">Budget:</span> {naira(j.budget)}</span>}
                 {j.timeframe && <span><span className="text-faint">When:</span> {j.timeframe}</span>}
                 <span>

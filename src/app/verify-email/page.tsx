@@ -6,7 +6,7 @@ import { ConfirmEmailButton } from "@/components/EmailVerifyActions";
 
 // The link carries a secret token, so don't let the browser pass this URL on to other sites.
 export const metadata = {
-  title: "Confirm your email — TargetTrace",
+  title: "Confirm your email | TargetTrace",
   referrer: "no-referrer" as const,
   robots: { index: false, follow: false },
 };

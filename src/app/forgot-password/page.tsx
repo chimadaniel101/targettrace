@@ -1,6 +1,6 @@
 import { ForgotForm } from "@/components/PasswordForms";
 
-export const metadata = { title: "Forgot password — TargetTrace" };
+export const metadata = { title: "Forgot password | TargetTrace" };
 
 export default function ForgotPassword() {
   return (

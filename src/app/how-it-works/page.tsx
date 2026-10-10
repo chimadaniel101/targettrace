@@ -1,11 +1,11 @@
 import Link from "next/link";
 
-export const metadata = { title: "How it works — TargetTrace" };
+export const metadata = { title: "How it works | TargetTrace" };
 
 const customer = [
   { t: "Pick your job", d: "Choose a trade and the exact work you need." },
   { t: "Choose your city", d: "We show you verified workers near you." },
-  { t: "Get it done", d: "Contact the worker you like and agree the work." },
+  { t: "Leave your request", d: "Tell the chat assistant what you need and leave a phone number. Our team follows up to connect you with a worker, and you agree the work and price with them directly." },
 ];
 const worker = [
   { t: "Register", d: "Create your profile with your trade, city and experience." },

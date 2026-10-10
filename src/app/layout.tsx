@@ -19,12 +19,12 @@ const plexMono = IBM_Plex_Mono({
 });
 
 export const metadata: Metadata = {
-  title: "TargetTrace — Hire verified tradespeople in Nigeria",
+  title: "TargetTrace | Hire verified tradespeople in Nigeria",
   description:
     "Find verified plumbers, electricians, engineers, masons and more in your city. Every worker is reviewed before they appear.",
   // preview card when the site is shared on WhatsApp, Facebook, etc. (the full logo)
   openGraph: {
-    title: "TargetTrace — Building your vision",
+    title: "TargetTrace | Verified tradespeople in Nigeria",
     description: "Find verified plumbers, electricians, engineers, masons and more in your city.",
     images: [{ url: "/logo-full.jpg", width: 1254, height: 1254, alt: "TargetTrace" }],
   },

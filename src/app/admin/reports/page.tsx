@@ -200,7 +200,7 @@ export default async function Reports() {
                   <td className="px-5 py-3">{when(p.paidAt)}</td>
                   <td className="px-5 py-3">{p.worker.user.name}<div className="text-xs text-faint no-underline">{p.worker.user.email}</div></td>
                   <td className="px-5 py-3">{planById(p.plan).name}</td>
-                  <td className="px-5 py-3 font-mono text-xs">{p.reference ?? "—"}</td>
+                  <td className="px-5 py-3 font-mono text-xs">{p.reference ?? "None"}</td>
                   <td className="px-5 py-3 text-right font-mono">{naira(p.amount)}</td>
                   <td className="px-5 py-3 text-right">{p.status === "PAID" ? <VoidPayment id={p.id} /> : <span className="text-xs">Void</span>}</td>
                 </tr>

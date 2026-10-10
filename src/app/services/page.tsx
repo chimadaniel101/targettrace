@@ -4,7 +4,7 @@ import { getCatalog } from "@/lib/db";
 import { TASKS, GENERIC } from "@/lib/tasks";
 import { TradeIcon } from "@/components/TradeIcon";
 
-export const metadata = { title: "Services — TargetTrace" };
+export const metadata = { title: "Services | TargetTrace" };
 
 export default async function Services() {
   const { services } = await getCatalog();

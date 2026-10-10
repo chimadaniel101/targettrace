@@ -14,7 +14,7 @@ const reasons = [
 const steps = [
   { t: "Pick the job", d: "Choose a trade and, if you like, the exact kind of work you need done." },
   { t: "Choose your city", d: "We list the verified workers who cover that city, with experience and starting prices." },
-  { t: "Make contact", d: "Reach out to the worker you prefer and agree the scope and price between yourselves." },
+  { t: "Leave your request", d: "Tell the chat assistant what you need and leave a phone number. Our team follows up to connect you with a worker, and you agree the scope and price with them directly." },
 ];
 
 export default async function Home() {

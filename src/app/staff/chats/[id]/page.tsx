@@ -34,7 +34,7 @@ export default async function StaffChat({ params }: { params: Promise<{ id: stri
           {c.job ? (
             <dl className="mt-3 space-y-2">
               <div><dt className="text-faint">Looking for</dt><dd className="font-medium">{c.job.service.name} in {c.job.location.city}</dd></div>
-              <div><dt className="text-faint">Phone</dt><dd className="font-medium">{c.job.contactPhone ?? "–"}</dd></div>
+              <div><dt className="text-faint">Phone</dt><dd className="font-medium">{c.job.contactPhone ?? "Not given"}</dd></div>
               {c.job.contactName && <div><dt className="text-faint">Name</dt><dd className="font-medium">{c.job.contactName}</dd></div>}
               <div><dt className="text-faint">Logged</dt><dd className="font-medium">{when(c.job.createdAt)}</dd></div>
               <div>

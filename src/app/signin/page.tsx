@@ -4,7 +4,7 @@ import { getCatalog } from "@/lib/db";
 import { getCurrentUser } from "@/lib/auth/user";
 import AuthForms from "@/components/AuthForms";
 
-export const metadata = { title: "Sign in or register — TargetTrace" };
+export const metadata = { title: "Sign in or register | TargetTrace" };
 
 type Params = Promise<{ [key: string]: string | string[] | undefined }>;
 const first = (v: string | string[] | undefined) => (Array.isArray(v) ? v[0] : v) ?? "";

@@ -25,7 +25,7 @@ export default async function StaffWorker({ params }: { params: Promise<{ id: st
   const rows: [string, string][] = [
     ["Name", w.user.name],
     ["Email", `${w.user.email} (${w.user.emailVerifiedAt ? "confirmed" : "NOT confirmed"})`],
-    ["Phone", w.user.phone ?? "–"],
+    ["Phone", w.user.phone ?? "Not given"],
     ["Trade", w.service.name],
     ["City", w.location.city],
     ["Experience", `${w.yearsExp} years`],
