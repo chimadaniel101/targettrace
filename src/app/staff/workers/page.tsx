@@ -45,7 +45,7 @@ export default async function StaffWorkers({ searchParams }: { searchParams: Par
           <Link
             key={f.key}
             href={`/staff/workers?status=${f.key}`}
-            className={`rounded-full border px-4 py-1.5 ${status === f.key ? "border-transparent bg-fg text-bg" : "border-line text-muted hover:border-line-hi"}`}
+            className={`rounded-lg border px-4 py-1.5 ${status === f.key ? "border-brand bg-brand text-on-brand" : "border-line text-muted hover:border-line-hi"}`}
           >
             {f.label}
           </Link>

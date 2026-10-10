@@ -125,7 +125,7 @@ export default function StaffChatPanel({ chatId, initial, initialState }: { chat
             rows={2}
             maxLength={2000}
             placeholder="Reply to the customer… (Enter to send, Shift+Enter for a new line)"
-            className="min-w-0 flex-1 resize-none rounded-xl border border-line bg-bg px-3.5 py-2.5 text-sm text-fg outline-none placeholder:text-faint focus:border-brand"
+            className="min-w-0 flex-1 resize-none rounded-lg border border-line bg-card px-3.5 py-2.5 text-sm text-fg outline-none placeholder:text-faint focus:border-brand"
           />
           <button disabled={busy || !text.trim()} className="rounded-xl bg-brand hover:bg-brand-deep px-5 text-sm font-bold text-on-brand disabled:opacity-40">
             Send
