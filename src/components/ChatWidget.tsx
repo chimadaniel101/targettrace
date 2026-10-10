@@ -105,7 +105,7 @@ export default function ChatWidget() {
   return (
     <>
       {open && (
-        <div className="fixed bottom-24 right-4 z-50 flex h-[min(600px,78vh)] w-[min(380px,calc(100vw-2rem))] animate-fade-up flex-col overflow-hidden rounded-xl border border-line-hi bg-card">
+        <div className="fixed bottom-24 right-4 z-50 flex h-[min(600px,78vh)] w-[min(380px,calc(100vw-2rem))] animate-fade-up flex-col overflow-hidden rounded-xl border border-line-hi glass-pop">
           <div className="flex items-center justify-between border-b border-line bg-section px-4 py-3">
             <div className="flex items-center gap-3">
               <Image src="/logo-mark-dark.png" alt="" width={36} height={31} className="hidden h-7 w-auto dark:block" /><Image src="/logo-mark-light.png" alt="" width={36} height={31} className="h-7 w-auto dark:hidden" />

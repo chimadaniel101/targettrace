@@ -145,7 +145,7 @@ export default function Select({ name, options, placeholder = "Choose…", requi
 
       {open && (
         <div
-          className={`absolute left-0 right-0 z-50 overflow-hidden rounded-lg border border-line-hi bg-card ${
+          className={`glass-pop absolute left-0 right-0 z-50 overflow-hidden rounded-lg border border-line-hi ${
             dropUp ? "bottom-full mb-2" : "top-full mt-2"
           }`}
         >
