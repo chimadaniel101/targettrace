@@ -7,6 +7,7 @@ import { PLANS } from "@/lib/plans";
 import { MapPin } from "lucide-react";
 import { TradeIcon } from "./TradeIcon";
 import Select from "./Select";
+import QualificationPicker from "./QualificationPicker";
 
 type Props = {
   services: { slug: string; name: string }[];
@@ -102,9 +103,16 @@ function Register({ services, cities, initialPlan }: Pick<Props, "services" | "c
     // keep only real uploads; empty file inputs are skipped
     const form = new FormData();
     for (const [k, v] of raw.entries()) {
-      if (k === "files" && v instanceof File && v.size === 0) continue;
+      if (k === "files" || k === "label" || k.startsWith("_")) continue;
       form.append(k, v);
     }
+    const labels = raw.getAll("label");
+    raw.getAll("files").forEach((v, i) => {
+      if (v instanceof File && v.size > 0) {
+        form.append("label", String(labels[i] ?? ""));
+        form.append("files", v);
+      }
+    });
     form.set("plan", plan);
     try {
       const res = await fetch("/api/register", { method: "POST", body: form });
@@ -231,8 +239,8 @@ function Register({ services, cities, initialPlan }: Pick<Props, "services" | "c
           </p>
         </div>
         {rows.map((r) => (
-          <div key={r} className="grid gap-3 sm:grid-cols-[1fr_1.4fr]">
-            <input name="label" placeholder="What is it? e.g. COREN certificate" maxLength={80} className={input} aria-label="Document label" />
+          <div key={r} className="grid gap-3 sm:grid-cols-[1fr_1.2fr]">
+            <QualificationPicker idPrefix={`reg-doc-${r}`} />
             <input name="files" type="file" accept=".pdf,.png,.jpg,.jpeg,application/pdf,image/png,image/jpeg" className={`${input} file:mr-3 file:rounded-lg file:border-0 file:bg-card-hi file:px-3 file:py-1.5 file:text-sm file:font-semibold file:text-fg`} aria-label="Document file" />
           </div>
         ))}

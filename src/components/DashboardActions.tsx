@@ -2,6 +2,7 @@
 
 import { useState } from "react";
 import { useRouter } from "next/navigation";
+import QualificationPicker from "./QualificationPicker";
 
 export function LogoutButton() {
   const router = useRouter();
@@ -23,6 +24,7 @@ export function UploadForm() {
   const router = useRouter();
   const [busy, setBusy] = useState(false);
   const [msg, setMsg] = useState<{ ok: boolean; text: string } | null>(null);
+  const [round, setRound] = useState(0); // changes after each upload so the picker starts empty again
 
   async function submit(e: React.FormEvent<HTMLFormElement>) {
     e.preventDefault();
@@ -37,6 +39,7 @@ export function UploadForm() {
         const problems = d.problems?.length ? ` ${d.problems.join(" ")}` : "";
         setMsg({ ok: d.saved > 0, text: `${d.saved} file${d.saved === 1 ? "" : "s"} uploaded.${problems}` });
         formEl.reset();
+        setRound((n) => n + 1);
         router.refresh();
       }
     } catch {
@@ -49,7 +52,7 @@ export function UploadForm() {
   return (
     <form onSubmit={submit} className="space-y-3">
       <div className="grid gap-3 sm:grid-cols-[1fr_1.4fr_auto]">
-        <input name="label" placeholder="What is it? e.g. Trade certificate" maxLength={80} className={field} aria-label="Document label" />
+        <QualificationPicker key={round} required idPrefix="dash-doc" />
         <input
           name="files"
           type="file"

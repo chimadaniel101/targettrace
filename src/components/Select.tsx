@@ -12,10 +12,11 @@ type Props = {
   defaultValue?: string;
   searchable?: boolean;
   id?: string;
+  onChange?: (value: string) => void;
 };
 
 // A styled dropdown that still works inside normal <form>s (it submits through a hidden input).
-export default function Select({ name, options, placeholder = "Chooseâ€¦", required, defaultValue = "", searchable, id }: Props) {
+export default function Select({ name, options, placeholder = "Choose…", required, defaultValue = "", searchable, id, onChange }: Props) {
   const autoId = useId();
   const baseId = id ?? autoId;
   const listId = `${baseId}-list`;
@@ -43,6 +44,7 @@ export default function Select({ name, options, placeholder = "Chooseâ€¦", r
   };
   const choose = (o: Option) => {
     setValue(o.value);
+    onChange?.(o.value);
     close();
   };
 
@@ -156,7 +158,7 @@ export default function Select({ name, options, placeholder = "Chooseâ€¦", r
                   setQuery(e.target.value);
                   setActive(0);
                 }}
-                placeholder="Type to searchâ€¦"
+                placeholder="Type to search…"
                 aria-label="Search options"
                 aria-controls={listId}
                 aria-activedescendant={filtered[active] ? `${baseId}-opt-${active}` : undefined}
