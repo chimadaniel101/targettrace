@@ -1,3 +1,4 @@
+import Link from "next/link";
 import { db } from "@/lib/db";
 import { redirect } from "next/navigation";
 import { hasPasskey } from "@/lib/auth/passkey";
@@ -102,6 +103,11 @@ export default async function Reports() {
           </div>
           <LockButton />
         </div>
+        <p className="mt-3 flex flex-wrap gap-x-5 gap-y-1 text-sm">
+          <Link href="/staff/workers" className="font-semibold text-brand-text hover:underline">Review workers</Link>
+          <Link href="/staff/chats" className="font-semibold text-brand-text hover:underline">Chats</Link>
+          <Link href="/staff" className="font-semibold text-brand-text hover:underline">Staff overview</Link>
+        </p>
       </div>
 
       {/* Registrations */}

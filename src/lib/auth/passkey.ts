@@ -8,7 +8,7 @@ import { NextResponse } from "next/server";
 // The passkey is ADMIN_PASSKEY in the environment (never in code). A correct entry gives the browser a short-lived
 // signed cookie. If ADMIN_PASSKEY is missing or too short, nobody gets in.
 const COOKIE = "bl_passkey";
-const MAX_AGE = 60 * 60 * 4; // 4 hours
+const MAX_AGE = 60 * 60 * 24 * 30; // 30 days, so the owner is not asked for it every few hours
 const MIN_LENGTH = 12;
 
 export const passkeyConfigured = () => (process.env.ADMIN_PASSKEY ?? "").length >= MIN_LENGTH;

@@ -1,14 +1,22 @@
 import "server-only";
 import { NextResponse } from "next/server";
 import { notFound } from "next/navigation";
+import { db } from "@/lib/db";
 import { getCurrentUser } from "./user";
+import { hasPasskey } from "./passkey";
 
 export const isStaffRole = (role: string) => role === "OPERATOR" || role === "ADMIN";
 
 // For pages: returns the staff user, or null.
+// A signed-in staff account counts. So does a valid admin passkey (see passkey.ts): the passkey holder acts as the
+// oldest admin account, so approvals and chat replies are recorded against a real user.
 export async function getStaff() {
   const user = await getCurrentUser();
-  return user && isStaffRole(user.role) ? user : null;
+  if (user && isStaffRole(user.role)) return user;
+  if (await hasPasskey()) {
+    return db.user.findFirst({ where: { role: "ADMIN", suspended: false }, orderBy: { createdAt: "asc" } });
+  }
+  return null;
 }
 
 // For staff pages. Call this FIRST in every staff page, before reading any data.

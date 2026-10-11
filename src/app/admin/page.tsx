@@ -11,7 +11,7 @@ export default async function AdminGate() {
     <div className="mx-auto max-w-sm py-10">
       <p className="eyebrow">Admin</p>
       <h1 className="mt-2 text-2xl">Enter your passkey</h1>
-      <p className="mt-2 text-sm text-muted">Registrations and income are behind this passkey. You do not need to sign in.</p>
+      <p className="mt-2 text-sm text-muted">Reports, worker review and chats are behind this passkey. You do not need to sign in.</p>
       {passkeyConfigured() ? (
         <PasskeyForm />
       ) : (
