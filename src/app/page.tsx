@@ -38,9 +38,9 @@ export default async function Home() {
               California · plumbers, electricians, roofers and more
             </p>
             <h1 data-hero className="mt-6 text-[clamp(2.1rem,8.2vw,3.4rem)] font-extrabold leading-[1.02] md:text-[clamp(2.6rem,4.7vw,4.5rem)]">
-              Hire tradespeople California{" "}
+              Hire tradespeople near you that{" "}
               <span className="hand-underline">
-                actually trusts.
+                you can trust.
                 <svg viewBox="0 0 300 20" preserveAspectRatio="none" aria-hidden="true">
                   <path pathLength="1" d="M4 13 C 38 4, 70 18, 112 9 S 188 3, 228 12 S 280 7, 296 11" />
                 </svg>
