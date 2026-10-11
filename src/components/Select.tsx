@@ -13,15 +13,17 @@ type Props = {
   searchable?: boolean;
   id?: string;
   onChange?: (value: string) => void;
+  value?: string; // when given, the parent decides what is selected (use "" for nothing)
 };
 
 // A styled dropdown that still works inside normal <form>s (it submits through a hidden input).
-export default function Select({ name, options, placeholder = "Choose…", required, defaultValue = "", searchable, id, onChange }: Props) {
+export default function Select({ name, options, placeholder = "Choose…", required, defaultValue = "", searchable, id, onChange, value: controlled }: Props) {
   const autoId = useId();
   const baseId = id ?? autoId;
   const listId = `${baseId}-list`;
   const [open, setOpen] = useState(false);
-  const [value, setValue] = useState(defaultValue);
+  const [inner, setValue] = useState(defaultValue);
+  const value = controlled ?? inner;
   const [query, setQuery] = useState("");
   const [active, setActive] = useState(0);
   const [dropUp, setDropUp] = useState(false);

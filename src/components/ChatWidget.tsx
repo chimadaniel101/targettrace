@@ -27,6 +27,15 @@ export default function ChatWidget() {
   const [convoId, setConvoId] = useState<string | null>(null);
   const endRef = useRef<HTMLDivElement>(null);
   const path = usePathname();
+  // on the home page the launcher stays out of the hero and appears once the visitor has scrolled past it
+  const [pastHero, setPastHero] = useState(false);
+  useEffect(() => {
+    if (path !== "/") return;
+    const onScroll = () => setPastHero(window.scrollY > 520);
+    onScroll();
+    window.addEventListener("scroll", onScroll, { passive: true });
+    return () => window.removeEventListener("scroll", onScroll);
+  }, [path]);
 
   const merge = useCallback((incoming: Msg[]) => {
     setMsgs((cur) => {
@@ -198,10 +207,12 @@ export default function ChatWidget() {
       <button
         onClick={() => setOpen((o) => !o)}
         aria-label={open ? "Close chat" : "Open chat"}
-        className="fixed bottom-5 right-4 z-50 flex items-center gap-2 rounded-lg bg-brand px-4 py-2.5 text-sm font-semibold text-on-brand transition-colors hover:bg-brand-deep"
+        className={`block-shadow-sm fixed bottom-5 right-4 z-50 items-center gap-2 border-2 border-ink bg-brand px-4 py-2.5 text-sm font-bold text-on-brand transition-colors hover:bg-brand-deep ${
+          path === "/" && !pastHero && !open ? "hidden" : "flex"
+        }`}
       >
-        {open ? <X size={16} strokeWidth={2} aria-hidden="true" /> : <MessageSquare size={16} strokeWidth={2} aria-hidden="true" />}
-        {open ? "Close" : "Chat with us"}
+        {open ? <X size={16} strokeWidth={2.25} aria-hidden="true" /> : <MessageSquare size={16} strokeWidth={2.25} aria-hidden="true" />}
+        {open ? "Close" : "Questions?"}
       </button>
     </>
   );

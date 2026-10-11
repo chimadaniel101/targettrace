@@ -1,16 +1,22 @@
 "use client";
 
 import { useState } from "react";
-import { ArrowRight, Check, MapPin } from "lucide-react";
+import { ArrowRight, Check } from "lucide-react";
 import { GENERIC, TASKS } from "@/lib/tasks";
-import { TradeIcon } from "./TradeIcon";
 import { OTHER_PLACE } from "@/lib/locations";
+import Select from "./Select";
 
 type Props = { services: { slug: string; name: string }[]; cities: string[] };
 
-const chip = "flex items-center gap-2 rounded-lg border px-3.5 py-2 text-sm transition-colors";
-const chipOff = "border-line bg-card text-soft hover:border-line-hi hover:bg-card-hi";
-const chipOn = "border-brand bg-brand text-on-brand font-medium";
+// The four trades people ask for most get a button each; every other trade is in one dropdown (not a wall of tags).
+const FEATURED = ["electrician", "plumber", "general-contractor", "roofer"];
+
+const tile = "border-2 px-4 py-3 text-left text-[15px] font-semibold transition-colors";
+const tileOff = "border-ink bg-card text-fg hover:bg-card-hi";
+const tileOn = "border-ink bg-brand text-on-brand";
+const chip = "flex items-center gap-2 border px-3.5 py-2 text-sm transition-colors";
+const chipOff = "border-line-hi bg-card text-soft hover:border-ink hover:bg-card-hi";
+const chipOn = "border-ink bg-brand text-on-brand font-semibold";
 
 export default function Picker({ services, cities }: Props) {
   const [service, setService] = useState("");
@@ -20,6 +26,9 @@ export default function Picker({ services, cities }: Props) {
   // "Other" lets a customer type a town that is not in the list
   const other = picked === OTHER_PLACE;
   const city = other ? typed.trim() : picked;
+
+  const featured = FEATURED.map((slug) => services.find((s) => s.slug === slug)).filter((s): s is { slug: string; name: string } => !!s);
+  const rest = services.filter((s) => !FEATURED.includes(s.slug));
 
   const pick = (slug: string) => {
     setService(slug);
@@ -35,34 +44,35 @@ export default function Picker({ services, cities }: Props) {
   const chosen = services.find((s) => s.slug === service);
 
   return (
-    <div className="rounded-xl border border-line bg-card p-5 md:p-6">
+    <div className="border-2 border-ink bg-card p-5 md:p-7">
       <Step n={1} title="What do you need?" done={!!service} />
-      <div className="mt-3 flex flex-wrap gap-2">
-        {services.map((s) => (
-          <button
-            key={s.slug}
-            onClick={() => pick(s.slug)}
-            aria-pressed={service === s.slug}
-            className={`${chip} ${service === s.slug ? chipOn : chipOff}`}
-          >
-            <TradeIcon slug={s.slug} size={16} />
+      <div className="mt-4 grid grid-cols-2 gap-2.5 sm:grid-cols-4">
+        {featured.map((s) => (
+          <button key={s.slug} onClick={() => pick(s.slug)} aria-pressed={service === s.slug} className={`${tile} ${service === s.slug ? tileOn : tileOff}`}>
             {s.name}
           </button>
         ))}
       </div>
+      {rest.length > 0 && (
+        <div className="mt-3 max-w-xs">
+          <Select
+            name="other-trade"
+            value={rest.some((s) => s.slug === service) ? service : ""}
+            onChange={pick}
+            searchable={rest.length > 8}
+            placeholder={`Another trade (${rest.length} more)`}
+            options={rest.map((s) => ({ value: s.slug, label: s.name }))}
+          />
+        </div>
+      )}
 
       {service && (
-        <div className="animate-fade-up mt-6 border-t border-line pt-5">
+        <div className="animate-fade-up mt-7 border-t-2 border-dashed border-line-hi pt-5">
           <Step n={2} title={`What kind of ${chosen?.name.toLowerCase()} work?`} done={tasks.length > 0} hint="Optional. Pick any that apply" />
           <div className="mt-3 flex flex-wrap gap-2">
             {(TASKS[service] ?? GENERIC).map((t) => (
-              <button
-                key={t}
-                onClick={() => toggle(t)}
-                aria-pressed={tasks.includes(t)}
-                className={`${chip} ${tasks.includes(t) ? "border-brand bg-card-hi text-fg" : chipOff}`}
-              >
-                {tasks.includes(t) && <Check size={14} strokeWidth={2.25} className="text-brand-text" aria-hidden="true" />}
+              <button key={t} onClick={() => toggle(t)} aria-pressed={tasks.includes(t)} className={`${chip} ${tasks.includes(t) ? chipOn : chipOff}`}>
+                {tasks.includes(t) && <Check size={14} strokeWidth={2.5} aria-hidden="true" />}
                 {t}
               </button>
             ))}
@@ -71,27 +81,16 @@ export default function Picker({ services, cities }: Props) {
       )}
 
       {service && (
-        <div className="animate-fade-up mt-6 border-t border-line pt-5">
+        <div className="animate-fade-up mt-7 border-t-2 border-dashed border-line-hi pt-5">
           <Step n={3} title="Where is the job?" done={!!city} />
           <div className="mt-3 flex flex-wrap gap-2">
             {cities.map((c) => (
-              <button
-                key={c}
-                onClick={() => setCity(c)}
-                aria-pressed={city === c}
-                className={`${chip} ${city === c ? chipOn : chipOff}`}
-              >
-                <MapPin size={14} strokeWidth={1.75} aria-hidden="true" />
+              <button key={c} onClick={() => setCity(c)} aria-pressed={picked === c} className={`${chip} ${picked === c ? chipOn : chipOff}`}>
                 {c}
               </button>
             ))}
-            <button
-              onClick={() => setCity(OTHER_PLACE)}
-              aria-pressed={other}
-              className={`${chip} ${other ? chipOn : chipOff}`}
-            >
-              <MapPin size={14} strokeWidth={1.75} aria-hidden="true" />
-              Other
+            <button onClick={() => setCity(OTHER_PLACE)} aria-pressed={other} className={`${chip} ${other ? chipOn : chipOff}`}>
+              Somewhere else
             </button>
           </div>
           {other && (
@@ -102,7 +101,7 @@ export default function Picker({ services, cities }: Props) {
               autoComplete="off"
               placeholder="Type your town or city"
               aria-label="Your town or city"
-              className="mt-3 w-full rounded-lg border border-line bg-card px-3.5 py-2.5 text-sm text-fg outline-none placeholder:text-faint focus:border-brand sm:max-w-xs"
+              className="mt-3 w-full border-2 border-ink bg-card px-3.5 py-2.5 text-sm text-fg outline-none placeholder:text-faint focus:border-brand sm:max-w-xs"
             />
           )}
         </div>
@@ -112,14 +111,14 @@ export default function Picker({ services, cities }: Props) {
         href={href}
         aria-disabled={!ready}
         onClick={(e) => !ready && e.preventDefault()}
-        className={`mt-6 flex items-center justify-center gap-2 rounded-lg px-6 py-3.5 text-[15px] font-semibold transition-colors ${
+        className={`mt-7 flex items-center justify-center gap-2 border-2 border-ink px-6 py-3.5 text-[15px] font-bold transition-colors ${
           ready ? "bg-brand text-on-brand hover:bg-brand-deep" : "cursor-not-allowed bg-card-hi text-faint"
         }`}
       >
         {ready ? (
           <>
             Find {chosen?.name.toLowerCase()}s in {city}
-            <ArrowRight size={17} strokeWidth={2} aria-hidden="true" />
+            <ArrowRight size={17} strokeWidth={2.25} aria-hidden="true" />
           </>
         ) : service ? (
           "Choose your city to continue"
@@ -135,13 +134,13 @@ function Step({ n, title, done, hint }: { n: number; title: string; done: boolea
   return (
     <div className="flex flex-wrap items-center gap-x-3 gap-y-1">
       <span
-        className={`grid h-6 w-6 place-items-center rounded-md font-mono text-xs ${
-          done ? "bg-brand text-on-brand" : "border border-line-hi text-muted"
+        className={`grid h-7 w-7 place-items-center border-2 border-ink font-mono text-xs font-medium ${
+          done ? "bg-brand text-on-brand" : "bg-transparent text-fg"
         }`}
       >
-        {done ? <Check size={13} strokeWidth={2.5} aria-label="done" /> : n}
+        {done ? <Check size={14} strokeWidth={3} aria-label="done" /> : n}
       </span>
-      <h3 className="text-[15px] font-semibold text-fg">{title}</h3>
+      <h3 className="text-[17px] font-bold text-fg">{title}</h3>
       {hint && <span className="text-xs text-faint">{hint}</span>}
     </div>
   );

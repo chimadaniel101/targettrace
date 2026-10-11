@@ -24,7 +24,7 @@ export default function Header({ account }: { account?: React.ReactNode }) {
           {/* transparent logo: white-and-gold on dark pages, near-black-and-gold on light pages */}
           <Image src="/logo-mark-dark.png" alt="" width={36} height={31} priority className="hidden h-8 w-auto dark:block" />
           <Image src="/logo-mark-light.png" alt="" width={36} height={31} priority className="h-8 w-auto dark:hidden" />
-          <span className="text-[17px] font-semibold tracking-tight max-[440px]:hidden">TargetTrace</span>
+          <span className="font-display text-[18px] font-extrabold tracking-tight max-[440px]:hidden">TargetTrace</span>
         </Link>
 
         <nav className="hidden items-stretch gap-1 text-[14px] font-medium md:flex" aria-label="Main">

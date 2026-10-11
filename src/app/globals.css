@@ -4,55 +4,64 @@
 
 /*
   Design tokens. Components use these names (bg-card, text-muted, border-line, bg-brand ...), so changing a value
-  here restyles the whole site. Warm neutrals for structure, gold (from the logo) only for primary actions and
-  small accents. Light is used 08:00-16:59 and dark otherwise (see src/lib/theme-script.ts).
+  here restyles the whole site.
+  Brand palette: Charcoal #1A1A18, Off-white #F5F2EB, Construction Orange #E85D04, Concrete Grey #8A8A86.
+  Light is used 08:00-16:59 and dark otherwise (see src/lib/theme-script.ts).
+  Orange is a fill (buttons, marks), never small text on off-white: for orange TEXT use --brand-text, a darker orange
+  that passes contrast on paper. Text on an orange fill is charcoal.
 */
 :root,
 [data-theme="dark"] {
-  --bg: #0f0e0b;
-  --fg: #f3f0e6;
-  --soft: #d4cfc0;
-  --muted: #a8a294;
-  --faint: #7c7767;
-  --card: rgb(255 255 255 / 0.055); /* frosted glass surface */
-  --card-hi: rgb(255 255 255 / 0.10);
-  --section: rgb(255 255 255 / 0.03);
-  --line: rgb(255 255 255 / 0.10);
-  --line-hi: rgb(255 255 255 / 0.22);
-  --header: rgb(15 14 11 / 0.55);
-  --card-solid: #1b1a14;      /* opaque surface, for native option lists */
-  --pop: #1c1b15; /* floating layers: dropdown lists and the chat window */
-  --edge: rgb(255 255 255 / 0.08); /* faint top highlight on glass */
-  --brand: #f6ad08;         /* gold, from the logo */
-  --brand-deep: #e39b00;    /* hover */
-  --brand-text: #f2b93b;    /* gold used as text on dark */
-  --brand-text-2: #f2b93b;
-  --on-brand: #1a1204;      /* text on gold buttons */
+  --bg: #1a1a18;
+  --fg: #f5f2eb;
+  --soft: #d8d4c9;
+  --muted: #b3afa3;
+  --faint: #8a8a86;
+  --card: #232320;
+  --card-hi: #2d2d29;
+  --section: #20201d;
+  --line: rgb(245 242 235 / 0.16);
+  --line-hi: rgb(245 242 235 / 0.34);
+  --header: rgb(26 26 24 / 0.94);
+  --card-solid: #232320;
+  --pop: #262623;
+  --edge: transparent;
+  --brand: #e85d04;
+  --brand-deep: #ff7a2e;
+  --brand-text: #ff8a47;
+  --brand-text-2: #ff8a47;
+  --on-brand: #1a1a18;
+  --ink: #f5f2eb;
+  --offset: #e85d04; /* the hard offset shadow behind photos and key buttons */
+  --noise: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='240' height='240'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 1  0 0 0 0 1  0 0 0 0 1  0 0 0 .055 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
   --glow-a: transparent;
   --glow-b: transparent;
   color-scheme: dark;
 }
 
 [data-theme="light"] {
-  --bg: #f7f5f0;
-  --fg: #14130f;
-  --soft: #3d3a31;
-  --muted: #57534a;
-  --faint: #857f71;
-  --card: rgb(255 255 255 / 0.55);
-  --card-hi: rgb(255 255 255 / 0.82);
-  --section: rgb(255 255 255 / 0.30);
-  --line: rgb(20 19 15 / 0.10);
-  --line-hi: rgb(20 19 15 / 0.24);
-  --header: rgb(247 245 240 / 0.55);
-  --card-solid: #ffffff;
-  --pop: #ffffff;
-  --edge: rgb(255 255 255 / 0.9);
-  --brand: #f6ad08;
-  --brand-deep: #e39b00;
-  --brand-text: #8a5700;    /* darker amber so gold text is readable on paper */
-  --brand-text-2: #8a5700;
-  --on-brand: #1a1204;
+  --bg: #f5f2eb;
+  --fg: #1a1a18;
+  --soft: #34342f;
+  --muted: #55554f;
+  --faint: #6f6f69;
+  --card: #fbf9f4;
+  --card-hi: #ece8dd;
+  --section: #ece8dd;
+  --line: rgb(26 26 24 / 0.2);
+  --line-hi: rgb(26 26 24 / 0.45);
+  --header: rgb(245 242 235 / 0.94);
+  --card-solid: #fbf9f4;
+  --pop: #fbf9f4;
+  --edge: transparent;
+  --brand: #e85d04;
+  --brand-deep: #cf5200;
+  --brand-text: #b34100;
+  --brand-text-2: #b34100;
+  --on-brand: #1a1a18;
+  --ink: #1a1a18;
+  --offset: #1a1a18;
+  --noise: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='240' height='240'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 0  0 0 0 0 0  0 0 0 0 0  0 0 0 .085 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
   --glow-a: transparent;
   --glow-b: transparent;
   color-scheme: light;
@@ -77,8 +86,15 @@
   --color-brand-text: var(--brand-text);
   --color-brand-text-2: var(--brand-text-2);
   --color-on-brand: var(--on-brand);
+  --color-ink: var(--ink);
   --font-sans: var(--font-plex-sans);
   --font-mono: var(--font-plex-mono);
+  --font-display: var(--font-sora);
+  /* square, workmanlike corners instead of soft app-style rounding */
+  --radius-md: 2px;
+  --radius-lg: 3px;
+  --radius-xl: 4px;
+  --radius-2xl: 6px;
   --animate-fade-up: fade-up 0.35s ease-out both;
 }
 
@@ -90,7 +106,8 @@
 html { scroll-behavior: smooth; }
 
 body {
-  background: var(--bg);
+  background-color: var(--bg);
+  background-image: var(--noise); /* faint concrete grain across the whole page */
   color: var(--fg);
   font-family: var(--font-plex-sans), system-ui, sans-serif;
   font-size: 16px;
@@ -101,9 +118,10 @@ body {
 }
 
 h1, h2, h3 {
-  font-weight: 600;
-  letter-spacing: -0.02em;
-  line-height: 1.15;
+  font-family: var(--font-sora), var(--font-plex-sans), system-ui, sans-serif;
+  font-weight: 700;
+  letter-spacing: -0.035em;
+  line-height: 1.08;
 }
 
 /* a small uppercase label used above section headings */
@@ -111,7 +129,7 @@ h1, h2, h3 {
   font-family: var(--font-plex-mono), monospace;
   font-size: 12px;
   font-weight: 500;
-  letter-spacing: 0.08em;
+  letter-spacing: 0.1em;
   text-transform: uppercase;
   color: var(--muted);
 }
@@ -142,40 +160,72 @@ select option:hover {
   * { animation: none !important; transition: none !important; }
 }
 
-/* Glass test: frosted panels over a soft colour backdrop (gold and teal, no purple) */
-body::before {
-  content: "";
-  position: fixed;
-  inset: 0;
-  z-index: -1;
-  pointer-events: none;
-  background:
-    radial-gradient(56rem 38rem at 10% -6%, rgb(246 173 8 / 0.24), transparent 62%),
-    radial-gradient(48rem 34rem at 96% 8%, rgb(30 125 135 / 0.22), transparent 62%),
-    radial-gradient(40rem 30rem at 4% 58%, rgb(30 125 135 / 0.16), transparent 62%),
-    radial-gradient(54rem 38rem at 68% 108%, rgb(246 140 8 / 0.16), transparent 62%);
-}
-[data-theme="light"] body::before {
-  background:
-    radial-gradient(56rem 38rem at 10% -6%, rgb(246 173 8 / 0.42), transparent 62%),
-    radial-gradient(48rem 34rem at 96% 8%, rgb(80 160 205 / 0.40), transparent 62%),
-    radial-gradient(40rem 30rem at 4% 58%, rgb(60 150 165 / 0.22), transparent 62%),
-    radial-gradient(54rem 38rem at 68% 108%, rgb(246 160 40 / 0.20), transparent 62%);
-}
-
-[class~="bg-card"] {
-  -webkit-backdrop-filter: blur(18px) saturate(150%);
-  backdrop-filter: blur(18px) saturate(150%);
-  box-shadow: inset 0 1px 0 var(--edge);
-}
-/* floating layers (dropdown lists, chat window) sit over text, so they get a solid background */
+/* floating layers (dropdown lists, chat window): solid, with a hard offset shadow */
 .glass-pop {
   background-color: var(--pop) !important;
-  -webkit-backdrop-filter: blur(24px) saturate(150%);
-  backdrop-filter: blur(24px) saturate(150%);
-  box-shadow: 0 12px 40px rgb(0 0 0 / 0.28), inset 0 1px 0 var(--edge);
+  box-shadow: 4px 4px 0 var(--offset);
 }
 header[class~="bg-header"] {
-  -webkit-backdrop-filter: blur(22px) saturate(150%);
-  backdrop-filter: blur(22px) saturate(150%);
+  border-bottom-width: 2px;
+  border-bottom-color: var(--ink);
 }
+
+/* ---------- details that make the pages feel made by hand ---------- */
+
+/* hard offset shadow, like a block printed slightly out of register */
+.block-shadow { box-shadow: 6px 6px 0 var(--offset); }
+.block-shadow-sm { box-shadow: 3px 3px 0 var(--offset); }
+
+/* a hand-drawn underline under a few words. The path is drawn in once, after the headline appears. */
+.hand-underline { position: relative; display: inline-block; white-space: nowrap; }
+.hand-underline svg {
+  position: absolute;
+  left: -2%;
+  bottom: -0.22em;
+  width: 104%;
+  height: 0.34em;
+  overflow: visible;
+  pointer-events: none;
+}
+.hand-underline path { fill: none; stroke: var(--brand); stroke-width: 7; stroke-linecap: round; stroke-linejoin: round; }
+@media (prefers-reduced-motion: no-preference) {
+  .hand-underline path { stroke-dasharray: 1; stroke-dashoffset: 1; animation: draw-line 0.9s 0.9s ease-out forwards; }
+}
+@keyframes draw-line { to { stroke-dashoffset: 0; } }
+
+/* strips of masking tape holding a photo to the page */
+.tape {
+  position: absolute;
+  width: 84px;
+  height: 24px;
+  background: rgb(232 224 196 / 0.78);
+  box-shadow: 0 1px 0 rgb(0 0 0 / 0.12);
+  mix-blend-mode: normal;
+}
+[data-theme="dark"] .tape { background: rgb(214 206 178 / 0.82); }
+
+/* photographs: slightly flattened colour and grain so they sit in the page */
+.photo { filter: contrast(1.06) saturate(0.88); }
+.photo-wrap { position: relative; overflow: hidden; background: var(--card-hi); }
+.photo-wrap::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background-image: var(--noise);
+  mix-blend-mode: multiply;
+  opacity: 0.6;
+  pointer-events: none;
+}
+[data-theme="dark"] .photo-wrap::after { mix-blend-mode: screen; opacity: 0.4; }
+
+/* the page-wide row of "ticks" along a rule, like a tape measure */
+.ruler {
+  height: 10px;
+  background-image: repeating-linear-gradient(90deg, var(--ink) 0 2px, transparent 2px 12px);
+  opacity: 0.55;
+}
+
+/* disclosure arrow for "Browse all trades" */
+details > summary { list-style: none; cursor: pointer; }
+details > summary::-webkit-details-marker { display: none; }
+details[open] .chevron { transform: rotate(90deg); }
