@@ -3,6 +3,7 @@ import { createHash, randomBytes } from "node:crypto";
 import { db } from "@/lib/db";
 import { allow, clientIp } from "@/lib/auth/throttle";
 import { sameOrigin } from "@/lib/auth/origin";
+import { readJson } from "@/lib/http";
 import { appUrl, sendMail } from "@/lib/mailer";
 
 const RESET_MINUTES = 60;
@@ -13,12 +14,9 @@ const SAME = { ok: true, message: "If that email has an account, we've sent a li
 
 export async function POST(req: Request) {
   if (!sameOrigin(req)) return NextResponse.json({ error: "Forbidden" }, { status: 403 });
-  let body: { email?: string };
-  try {
-    body = await req.json();
-  } catch {
-    return NextResponse.json({ error: "Bad request" }, { status: 400 });
-  }
+  const parsed = await readJson<{ email?: string }>(req, 5_000);
+  if (!parsed.ok) return NextResponse.json({ error: parsed.error }, { status: parsed.status });
+  const body = parsed.body;
   const email = String(body.email ?? "").trim().toLowerCase().slice(0, 200);
   if (!/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(email)) {
     return NextResponse.json({ error: "Please enter a valid email address." }, { status: 400 });

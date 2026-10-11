@@ -4,6 +4,7 @@ import { getCurrentUser } from "@/lib/auth/user";
 import { allow } from "@/lib/auth/throttle";
 import { sameOrigin } from "@/lib/auth/origin";
 import { appendMessage, cleanBody, notifyNewMessage } from "@/lib/messages";
+import { readJson } from "@/lib/http";
 import { after } from "next/server";
 
 const bad = (error: string, status = 400) => NextResponse.json({ error }, { status });
@@ -17,12 +18,9 @@ export async function POST(req: Request) {
     return bad("Only customer accounts can start a conversation. Workers reply to the customers who write to them.", 403);
   }
 
-  let body: { workerId?: string; body?: string };
-  try {
-    body = await req.json();
-  } catch {
-    return bad("Bad request");
-  }
+  const parsed = await readJson<{ workerId?: string; body?: string }>(req, 10_000);
+  if (!parsed.ok) return bad(parsed.error, parsed.status);
+  const body = parsed.body;
   const text = cleanBody(body.body);
   if (!text) return bad("Write a message first.");
   if (!(await allow(`dm-msg:${user.id}`, 20, 60 * 1000))) return bad("You are sending messages very quickly. Please wait a moment.", 429);

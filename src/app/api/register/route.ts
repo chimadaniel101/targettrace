@@ -9,16 +9,20 @@ import { passwordProblem } from "@/lib/auth/password-policy";
 import { saveQualification, MAX_FILES_PER_UPLOAD } from "@/lib/uploads";
 import { cleanPhone, isValidPhone } from "@/lib/phone";
 import { cleanPlace, DEFAULT_COUNTRY, OTHER_PLACE } from "@/lib/locations";
+import { cleanLine, cleanMultiline } from "@/lib/text";
+import { tooBig } from "@/lib/http";
 
 const PLANS = ["FREE", "PROFESSIONAL", "BUSINESS"];
 const fail = (error: string, status = 400) => NextResponse.json({ error }, { status });
-const str = (f: FormData, k: string, max = 200) => String(f.get(k) ?? "").trim().slice(0, max);
+const str = (f: FormData, k: string, max = 200) => cleanLine(f.get(k), max);
+const MAX_BODY_BYTES = 27 * 1024 * 1024; // 5 files of 5 MB plus the form fields
 
 export async function POST(req: Request) {
   // Each sign-up sends an email and can store files, so one visitor can't create accounts without limit.
   if (!sameOrigin(req)) return fail("Forbidden", 403);
   if (!(await allow(`register-ip:${clientIp(req)}`, 6, 60 * 60 * 1000))) return fail("Too many sign-ups from your connection. Please try again later.", 429);
 
+  if (tooBig(req, MAX_BODY_BYTES)) return fail("That upload is too large.", 413);
   let form: FormData;
   try {
     form = await req.formData();
@@ -35,12 +39,12 @@ export async function POST(req: Request) {
   const cityChoice = str(form, "city", 60);
   const cityOther = str(form, "cityOther", 80);
   const yearsExp = Math.min(60, Math.max(0, parseInt(str(form, "yearsExp", 3), 10) || 0));
-  const bio = str(form, "bio", 1000);
+  const bio = cleanMultiline(form.get("bio"), 1000);
   const priceRaw = parseInt(str(form, "priceFrom", 12).replace(/[^\d]/g, ""), 10);
   const priceFrom = Number.isFinite(priceRaw) && priceRaw > 0 ? priceRaw : null;
   const businessName = str(form, "businessName", 120);
   const rcNumber = str(form, "rcNumber", 40);
-  const labels = form.getAll("label").map((l) => String(l).trim());
+  const labels = form.getAll("label").map((l) => cleanLine(l, 80));
   const files = form.getAll("files").filter((f): f is File => f instanceof File && f.size > 0);
 
   if (name.length < 2) return fail("Please enter your name.");

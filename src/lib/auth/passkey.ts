@@ -7,7 +7,7 @@ import { NextResponse } from "next/server";
 // The admin area (/admin) is opened with a passkey alone: no account sign-in needed.
 // The passkey is ADMIN_PASSKEY in the environment (never in code). A correct entry gives the browser a short-lived
 // signed cookie. If ADMIN_PASSKEY is missing or too short, nobody gets in.
-const COOKIE = "bl_passkey";
+const COOKIE = process.env.NODE_ENV === "production" ? "__Host-bl_passkey" : "bl_passkey"; // __Host-: HTTPS and this exact site only
 const MAX_AGE = 60 * 60 * 24 * 30; // 30 days, so the owner is not asked for it every few hours
 const MIN_LENGTH = 12;
 
@@ -39,7 +39,7 @@ export async function grantPasskey() {
 }
 
 export async function revokePasskey() {
-  (await cookies()).delete(COOKIE);
+  (await cookies()).set(COOKIE, "", { httpOnly: true, sameSite: "strict", secure: process.env.NODE_ENV === "production", path: "/", maxAge: 0 });
 }
 
 export async function hasPasskey() {

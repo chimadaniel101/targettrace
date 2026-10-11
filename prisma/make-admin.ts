@@ -11,13 +11,14 @@ import { PrismaClient } from "@prisma/client";
 import { randomBytes, scrypt as scryptCb } from "node:crypto";
 import { promisify } from "node:util";
 
-const scrypt = promisify(scryptCb) as (pw: string, salt: Buffer, len: number) => Promise<Buffer>;
+const scrypt = promisify(scryptCb) as (pw: string, salt: Buffer, len: number, opts: object) => Promise<Buffer>;
 const db = new PrismaClient();
 
+// Same settings and format as src/lib/auth/password.ts (scrypt2$N$r$p$salt$key)
 async function hash(password: string) {
   const salt = randomBytes(16);
-  const key = await scrypt(password, salt, 64);
-  return `scrypt$${salt.toString("hex")}$${key.toString("hex")}`;
+  const key = await scrypt(password, salt, 64, { N: 65536, r: 8, p: 2, maxmem: 256 * 1024 * 1024 });
+  return `scrypt2$65536$8$2$${salt.toString("hex")}$${key.toString("hex")}`;
 }
 
 async function main() {

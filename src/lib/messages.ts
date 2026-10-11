@@ -2,19 +2,15 @@ import "server-only";
 import { after } from "next/server";
 import { db } from "@/lib/db";
 import { appUrl, sendMail } from "@/lib/mailer";
+import { cleanMultiline } from "@/lib/text";
 
 // Private messages between a customer and a worker (see DirectThread in prisma/schema.prisma).
 
 export const MAX_BODY = 2000;
 export const MAX_SHOWN = 300; // most recent messages shown when a conversation is opened
 
-// Plain text only: no control characters, tidy line breaks, limited length.
-export const cleanBody = (raw: unknown) =>
-  String(raw ?? "")
-    .replace(/\r\n?/g, "\n")
-    .replace(/[\u0000-\u0008\u000B\u000C\u000E-\u001F\u007F]/g, "")
-    .trim()
-    .slice(0, MAX_BODY);
+// Plain text only: no control or hidden direction characters, tidy line breaks, limited length.
+export const cleanBody = (raw: unknown) => cleanMultiline(raw, MAX_BODY);
 
 type Who = { id: string; workerProfile?: { id: string } | null };
 export type Side = "customer" | "worker";

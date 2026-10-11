@@ -1,28 +1,21 @@
 import { NextResponse } from "next/server";
 import { db } from "@/lib/db";
-import { hashPassword, verifyPassword } from "@/lib/auth/password";
+import { checkPassword, hashPassword, needsRehash } from "@/lib/auth/password";
 import { startSession } from "@/lib/auth/session";
 import { clearFailures, clientIp, recordFailure, tooManyFailures } from "@/lib/auth/throttle";
 import { sameOrigin } from "@/lib/auth/origin";
 import { agentOf, alertLater, ipOf } from "@/lib/security-alerts";
+import { readJson } from "@/lib/http";
 
 // Same message for "no such email" and "wrong password", so the form can't be used to find accounts.
 const BAD = "Wrong email or password.";
 const WINDOW = 10 * 60 * 1000;
 
-// When the email has no account we still do the same amount of password work, so the reply takes the same time
-// and cannot be used to tell which emails have accounts.
-let decoyHash: Promise<string> | null = null;
-const decoy = () => (decoyHash ??= hashPassword("decoy-password-for-timing-only"));
-
 export async function POST(req: Request) {
   if (!sameOrigin(req)) return NextResponse.json({ error: "Forbidden" }, { status: 403 });
-  let body: { email?: string; password?: string };
-  try {
-    body = await req.json();
-  } catch {
-    return NextResponse.json({ error: "Bad request" }, { status: 400 });
-  }
+  const parsed = await readJson<{ email?: string; password?: string }>(req);
+  if (!parsed.ok) return NextResponse.json({ error: parsed.error }, { status: parsed.status });
+  const body = parsed.body;
   const email = String(body.email ?? "").trim().toLowerCase().slice(0, 200);
   const password = String(body.password ?? "").slice(0, 200);
   if (!email || !password) return NextResponse.json({ error: BAD }, { status: 400 });
@@ -47,10 +40,16 @@ export async function POST(req: Request) {
   }
 
   const user = await db.user.findUnique({ where: { email } });
-  const ok = await verifyPassword(password, user ? user.passwordHash : await decoy());
+  // takes the same time whether or not the account exists (see checkPassword)
+  const ok = await checkPassword(password, user ? user.passwordHash : null);
   if (!user || !ok || user.suspended) {
     await Promise.all([recordFailure(emailKey, WINDOW), recordFailure(ipKey, WINDOW)]);
     return NextResponse.json({ error: BAD }, { status: 401 });
+  }
+
+  // an account made before the stronger settings gets its password re-scrambled now, while we have the password
+  if (needsRehash(user.passwordHash)) {
+    await db.user.update({ where: { id: user.id }, data: { passwordHash: await hashPassword(password) } });
   }
 
   await clearFailures(emailKey);

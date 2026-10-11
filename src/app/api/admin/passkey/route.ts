@@ -2,6 +2,7 @@ import { NextResponse } from "next/server";
 import { grantPasskey, passkeyConfigured, passkeyMatches, revokePasskey } from "@/lib/auth/passkey";
 import { clearFailures, clientIp, recordFailure, tooManyFailures } from "@/lib/auth/throttle";
 import { sameOrigin } from "@/lib/auth/origin";
+import { readJson } from "@/lib/http";
 import { agentOf, alertLater, ipOf } from "@/lib/security-alerts";
 
 const WINDOW = 10 * 60 * 1000;
@@ -12,12 +13,9 @@ export async function POST(req: Request) {
     return NextResponse.json({ error: "No passkey has been set up on the server yet (ADMIN_PASSKEY)." }, { status: 503 });
   }
 
-  let body: { passkey?: string; logout?: boolean };
-  try {
-    body = await req.json();
-  } catch {
-    return NextResponse.json({ error: "Bad request" }, { status: 400 });
-  }
+  const parsed = await readJson<{ passkey?: string; logout?: boolean }>(req, 2_000);
+  if (!parsed.ok) return NextResponse.json({ error: parsed.error }, { status: parsed.status });
+  const body = parsed.body;
   if (body.logout) {
     await revokePasskey();
     return NextResponse.json({ ok: true });

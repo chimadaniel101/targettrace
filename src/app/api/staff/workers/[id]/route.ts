@@ -1,24 +1,24 @@
 import { NextResponse, after } from "next/server";
 import { db } from "@/lib/db";
 import { sendDecisionEmail } from "@/lib/decisionEmails";
+import { allow } from "@/lib/auth/throttle";
+import { readJson } from "@/lib/http";
+import { cleanMultiline } from "@/lib/text";
 import { requireStaff } from "@/lib/auth/staff";
 
 const bad = (error: string, status = 400) => NextResponse.json({ error }, { status });
 
 export async function POST(req: Request, ctx: { params: Promise<{ id: string }> }) {
-  let body: { action?: string; note?: string };
-  try {
-    body = await req.json();
-  } catch {
-    return bad("Bad request");
-  }
-  const action = String(body.action ?? "");
-  const note = String(body.note ?? "").trim().slice(0, 500);
+  const parsed = await readJson<{ action?: string; note?: string }>(req, 5_000);
+  if (!parsed.ok) return bad(parsed.error, parsed.status);
+  const action = String(parsed.body.action ?? "");
+  const note = cleanMultiline(parsed.body.note, 500);
 
   // suspending an account is admin-only
   const needsAdmin = action === "suspend" || action === "unsuspend";
   const auth = await requireStaff(req, { write: true, admin: needsAdmin });
   if ("error" in auth) return auth.error;
+  if (!(await allow(`staff-write:${auth.user.id}`, 60, 60 * 1000))) return bad("Too many actions. Please wait a moment.", 429);
 
   const { id } = await ctx.params;
   const w = await db.workerProfile.findUnique({

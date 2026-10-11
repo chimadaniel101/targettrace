@@ -3,6 +3,8 @@ import { db } from "@/lib/db";
 import { getCurrentUser } from "@/lib/auth/user";
 import { sameOrigin } from "@/lib/auth/origin";
 import { allow } from "@/lib/auth/throttle";
+import { cleanLine } from "@/lib/text";
+import { tooBig } from "@/lib/http";
 import { saveQualification, MAX_FILES_PER_UPLOAD, MAX_FILES_PER_WORKER } from "@/lib/uploads";
 
 // Upload more qualifications from the worker's own account page.
@@ -17,13 +19,14 @@ export async function POST(req: Request) {
     return NextResponse.json({ error: "You have uploaded a lot of files. Please try again later." }, { status: 429 });
   }
 
+  if (tooBig(req, 27 * 1024 * 1024)) return NextResponse.json({ error: "That upload is too large." }, { status: 413 });
   let form: FormData;
   try {
     form = await req.formData();
   } catch {
     return NextResponse.json({ error: "Could not read the upload." }, { status: 400 });
   }
-  const labels = form.getAll("label").map((l) => String(l).trim());
+  const labels = form.getAll("label").map((l) => cleanLine(l, 80));
   const files = form.getAll("files").filter((f): f is File => f instanceof File && f.size > 0);
   if (files.length === 0) return NextResponse.json({ error: "Choose at least one file." }, { status: 400 });
   if (files.length > MAX_FILES_PER_UPLOAD) {

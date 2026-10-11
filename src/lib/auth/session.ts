@@ -3,7 +3,10 @@ import { createHmac, timingSafeEqual } from "node:crypto";
 import { cookies } from "next/headers";
 import { connection } from "next/server";
 
-const COOKIE = "bl_session";
+const isProd = process.env.NODE_ENV === "production";
+// On the live site the cookie name starts with __Host-, which makes browsers accept it only over HTTPS, only for this
+// exact site (never a subdomain) and only with Path=/. That blocks cookie-planting tricks.
+const COOKIE = isProd ? "__Host-bl_session" : "bl_session";
 const MAX_AGE = 60 * 60 * 24 * 14; // 14 days
 
 function secret() {
@@ -47,7 +50,8 @@ export async function startSession(userId: string) {
 }
 
 export async function endSession() {
-  (await cookies()).delete(COOKIE);
+  // a __Host- cookie can only be changed by a Set-Cookie that carries the same Secure and Path settings
+  (await cookies()).set(COOKIE, "", { httpOnly: true, sameSite: "lax", secure: isProd, path: "/", maxAge: 0 });
 }
 
 export async function readSession(): Promise<{ userId: string; iat: number } | null> {

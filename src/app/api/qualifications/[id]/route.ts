@@ -2,6 +2,7 @@ import { NextResponse } from "next/server";
 import { db } from "@/lib/db";
 import { getCurrentUser } from "@/lib/auth/user";
 import { getStaff } from "@/lib/auth/staff";
+import { allow } from "@/lib/auth/throttle";
 import { readQualificationFile } from "@/lib/uploads";
 
 // Only the worker who uploaded a file, or TargetTrace staff, can open it.
@@ -10,6 +11,10 @@ export async function GET(_req: Request, ctx: { params: Promise<{ id: string }> 
   const user = await getCurrentUser();
   const staff = await getStaff(); // signed-in staff, or someone holding the admin passkey
   if (!user && !staff) return new NextResponse("Not found", { status: 404 });
+
+  // documents are personal (IDs, licenses): a stolen sign-in cannot be used to download them in bulk
+  const who = (staff ?? user)!.id;
+  if (!(await allow(`doc:${who}`, 120, 60 * 1000))) return new NextResponse("Too many requests", { status: 429 });
 
   const q = await db.qualification.findUnique({ where: { id }, include: { worker: true } });
   const isOwner = !!user && q?.worker.userId === user.id;

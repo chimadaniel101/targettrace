@@ -4,6 +4,7 @@ import { getCurrentUser } from "@/lib/auth/user";
 import { allow } from "@/lib/auth/throttle";
 import { sameOrigin } from "@/lib/auth/origin";
 import { appendMessage, cleanBody, isUnread, MAX_SHOWN, sideOf, viewOf } from "@/lib/messages";
+import { readJson } from "@/lib/http";
 
 const bad = (error: string, status = 400) => NextResponse.json({ error }, { status });
 
@@ -55,13 +56,9 @@ export async function POST(req: Request, ctx: { params: Promise<{ id: string }> 
   const side = thread ? sideOf(thread, user) : null;
   if (!thread || !side) return bad("Not found", 404);
 
-  let body: { body?: string };
-  try {
-    body = await req.json();
-  } catch {
-    return bad("Bad request");
-  }
-  const text = cleanBody(body.body);
+  const parsed = await readJson<{ body?: string }>(req, 10_000);
+  if (!parsed.ok) return bad(parsed.error, parsed.status);
+  const text = cleanBody(parsed.body.body);
   if (!text) return bad("Write a message first.");
   if (thread.closed) return bad("This conversation was closed by the TargetTrace team.", 403);
   const other = side === "customer" ? thread.worker.user : thread.customer;

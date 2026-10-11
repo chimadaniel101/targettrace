@@ -2,6 +2,7 @@ import { NextResponse } from "next/server";
 import { db } from "@/lib/db";
 import { allow, clientIp } from "@/lib/auth/throttle";
 import { sameOrigin } from "@/lib/auth/origin";
+import { readJson } from "@/lib/http";
 import { hashToken } from "@/lib/emailVerification";
 
 const BAD = "This link is invalid or has expired. Sign in and ask for a new one.";
@@ -9,12 +10,9 @@ const BAD = "This link is invalid or has expired. Sign in and ask for a new one.
 // Confirming is a POST (the page shows a button), so email scanners that "pre-click" links can't use one up.
 export async function POST(req: Request) {
   if (!sameOrigin(req)) return NextResponse.json({ error: "Forbidden" }, { status: 403 });
-  let body: { token?: string };
-  try {
-    body = await req.json();
-  } catch {
-    return NextResponse.json({ error: "Bad request" }, { status: 400 });
-  }
+  const parsed = await readJson<{ token?: string }>(req, 2_000);
+  if (!parsed.ok) return NextResponse.json({ error: parsed.error }, { status: parsed.status });
+  const body = parsed.body;
   const token = String(body.token ?? "").slice(0, 200);
 
   if (!(await allow(`verify-ip:${clientIp(req)}`, 20, 60 * 60 * 1000))) {

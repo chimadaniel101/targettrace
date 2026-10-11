@@ -3,6 +3,8 @@ import { db } from "@/lib/db";
 import { randomBytes } from "node:crypto";
 import { allow, clientIp } from "@/lib/auth/throttle";
 import { sameOrigin } from "@/lib/auth/origin";
+import { readJson } from "@/lib/http";
+import { cleanMultiline } from "@/lib/text";
 import { chatReply } from "@/lib/chat/ai";
 import { ruleBasedReply, type BotReply } from "@/lib/chat/rules";
 
@@ -14,6 +16,10 @@ const publicMsg = (m: { id: string; sender: string; body: string; createdAt: Dat
 export async function GET(req: Request) {
   const id = new URL(req.url).searchParams.get("id");
   if (!id) return NextResponse.json({ messages: [] });
+  // the widget asks every few seconds while it is open; this stops anyone from asking for ids in bulk
+  if (!(await allow(`chat-read:${clientIp(req)}`, 600, 10 * 60 * 1000))) {
+    return NextResponse.json({ error: "Too many requests." }, { status: 429 });
+  }
   const convo = await db.conversation.findUnique({
     where: { id },
     include: { messages: { orderBy: { createdAt: "asc" }, take: 200 } },
@@ -27,13 +33,10 @@ const MAX_MESSAGES_PER_CHAT = 120;
 // POST { conversationId?, message }
 export async function POST(req: Request) {
   if (!sameOrigin(req)) return NextResponse.json({ error: "Forbidden" }, { status: 403 });
-  let body: { conversationId?: string; message?: string };
-  try {
-    body = await req.json();
-  } catch {
-    return NextResponse.json({ error: "Bad request" }, { status: 400 });
-  }
-  const text = (body.message ?? "").trim().slice(0, 2000);
+  const parsed = await readJson<{ conversationId?: string; message?: string }>(req, 10_000);
+  if (!parsed.ok) return NextResponse.json({ error: parsed.error }, { status: parsed.status });
+  const body = parsed.body;
+  const text = cleanMultiline(body.message, 2000);
   if (!text) return NextResponse.json({ error: "Empty message" }, { status: 400 });
 
   // Each message can cost money once Claude is on, so one visitor can't send them without limit.

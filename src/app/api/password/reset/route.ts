@@ -5,6 +5,7 @@ import { hashPassword } from "@/lib/auth/password";
 import { startSession } from "@/lib/auth/session";
 import { allow, clientIp } from "@/lib/auth/throttle";
 import { sameOrigin } from "@/lib/auth/origin";
+import { readJson } from "@/lib/http";
 import { passwordProblem } from "@/lib/auth/password-policy";
 
 const hashToken = (t: string) => createHash("sha256").update(t).digest("hex");
@@ -12,12 +13,9 @@ const BAD_LINK = "This link is invalid or has expired. Please request a new one.
 
 export async function POST(req: Request) {
   if (!sameOrigin(req)) return NextResponse.json({ error: "Forbidden" }, { status: 403 });
-  let body: { token?: string; password?: string };
-  try {
-    body = await req.json();
-  } catch {
-    return NextResponse.json({ error: "Bad request" }, { status: 400 });
-  }
+  const parsed = await readJson<{ token?: string; password?: string }>(req, 5_000);
+  if (!parsed.ok) return NextResponse.json({ error: parsed.error }, { status: parsed.status });
+  const body = parsed.body;
   const token = String(body.token ?? "").slice(0, 200);
   const password = String(body.password ?? "");
 

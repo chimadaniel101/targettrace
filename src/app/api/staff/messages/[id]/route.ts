@@ -1,6 +1,8 @@
 import { NextResponse } from "next/server";
 import { db } from "@/lib/db";
 import { requireStaff } from "@/lib/auth/staff";
+import { allow } from "@/lib/auth/throttle";
+import { readJson } from "@/lib/http";
 
 const bad = (error: string, status = 400) => NextResponse.json({ error }, { status });
 
@@ -9,14 +11,11 @@ export async function POST(req: Request, ctx: { params: Promise<{ id: string }> 
   const auth = await requireStaff(req, { write: true });
   if ("error" in auth) return auth.error;
 
-  let body: { action?: string };
-  try {
-    body = await req.json();
-  } catch {
-    return bad("Bad request");
-  }
+  if (!(await allow(`staff-write:${auth.user.id}`, 60, 60 * 1000))) return bad("Too many actions. Please wait a moment.", 429);
+  const parsed = await readJson<{ action?: string }>(req, 2_000);
+  if (!parsed.ok) return bad(parsed.error, parsed.status);
   const { id } = await ctx.params;
-  const action = String(body.action ?? "");
+  const action = String(parsed.body.action ?? "");
   if (action !== "close" && action !== "reopen") return bad("Unknown action");
 
   const thread = await db.directThread.findUnique({ where: { id }, select: { id: true } });

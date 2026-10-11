@@ -19,6 +19,7 @@ const csp = [
 ].join("; ");
 
 const common = [
+  { key: "X-Permitted-Cross-Domain-Policies", value: "none" },
   { key: "X-Content-Type-Options", value: "nosniff" },
   { key: "X-Frame-Options", value: "DENY" },
   { key: "Referrer-Policy", value: "strict-origin-when-cross-origin" },
@@ -32,8 +33,19 @@ const nextConfig: NextConfig = {
   partialPrefetching: true,
   poweredByHeader: false, // do not tell visitors which framework runs the site
   async headers() {
+    // pages that show one person's private information: never stored by a browser cache or a shared cache,
+    // and kept out of search engines
+    const privateHeaders = [
+      { key: "Cache-Control", value: "private, no-store, max-age=0" },
+      { key: "X-Robots-Tag", value: "noindex, nofollow" },
+    ];
     return [
       { source: "/:path*", headers: common },
+      { source: "/staff/:path*", headers: privateHeaders },
+      { source: "/admin/:path*", headers: privateHeaders },
+      { source: "/messages/:path*", headers: privateHeaders },
+      { source: "/dashboard", headers: privateHeaders },
+      { source: "/api/:path*", headers: [{ key: "Cache-Control", value: "private, no-store, max-age=0" }] },
       // The content rule is skipped for uploaded documents: some browsers' built-in PDF viewer breaks under it.
       // Those responses carry their own safe headers (see src/app/api/qualifications/[id]/route.ts).
       { source: "/((?!api/qualifications).*)", headers: [{ key: "Content-Security-Policy", value: csp }] },
