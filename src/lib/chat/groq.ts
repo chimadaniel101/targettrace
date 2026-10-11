@@ -1,5 +1,6 @@
 import { getCatalogForBot, requestOperator, type Preference } from "./actions";
 import { ruleBasedReply, type BotReply } from "./rules";
+import { findPhone } from "@/lib/phone";
 
 // Free AI option: Groq (console.groq.com, no card needed), through its OpenAI-compatible chat API.
 //
@@ -15,9 +16,8 @@ const baseUrl = () => (process.env.GROQ_BASE_URL?.trim() || "https://api.groq.co
 
 type Turn = { role: "user" | "assistant"; content: string };
 
-const phoneRe = /(?:\+?234|0)[789][01]\d{8}/;
 const redact = (s: string) =>
-  s.replace(/\+?\d[\d\s-]{8,18}\d/g, (m) => (phoneRe.test(m.replace(/[\s-]/g, "")) ? "[phone number]" : m));
+  s.replace(/\+?\d[\d\s().-]{8,18}\d/g, (m) => (findPhone(m) ? "[phone number]" : m));
 
 type Understood = {
   intent?: string;

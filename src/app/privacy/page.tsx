@@ -10,7 +10,7 @@ export default function Privacy() {
     >
       <Section n={1} title="Who we are">
         <p>
-          TargetTrace runs this website, which helps customers in Nigeria find construction workers and helps workers register and show their qualifications. If you have a question about your information, write to <a className="text-brand-text underline underline-offset-4" href={`mailto:${CONTACT_EMAIL}`}>{CONTACT_EMAIL}</a> or use the chat on the site.
+          TargetTrace runs this website, which helps customers in California find construction workers and helps workers register and show their qualifications. If you have a question about your information, write to <a className="text-brand-text underline underline-offset-4" href={`mailto:${CONTACT_EMAIL}`}>{CONTACT_EMAIL}</a> or use the chat on the site.
         </p>
       </Section>
 
@@ -72,7 +72,7 @@ export default function Privacy() {
             "Groq provides an AI service. When our built-in chat assistant cannot work out what a customer is asking for, the text of that message may be sent to Groq to identify the request. We do not send phone numbers or documents to it.",
           ]}
         />
-        <p>Because these companies are outside Nigeria, your information may be processed in other countries. We do not sell your personal information.</p>
+        <p>Some of these companies are outside California and some are outside the United States (our database, for example, is in Germany), so your information may be processed in other places. We do not sell your personal information, and we do not share it for advertising.</p>
       </Section>
 
       <Section n={6} title="How long we keep it">
@@ -82,7 +82,7 @@ export default function Privacy() {
       </Section>
 
       <Section n={7} title="Your choices">
-        <p>You can ask us to show you the information we hold about you, correct it, or delete it, and you can object to how we use it. Contact us using the details above. If you are not satisfied with our answer, you can complain to the Nigeria Data Protection Commission.</p>
+        <p>You can ask us to show you the information we hold about you, correct it, or delete it, and you can object to how we use it. If you live in California, you may have specific rights under California privacy law, including the right to know what personal information we collect, to have it corrected or deleted, and not to be treated differently for using these rights. Contact us using the details above. If you are not satisfied with our answer, you can contact the California Privacy Protection Agency or the California Attorney General.</p>
         <p>Signed-in workers can also add or review their documents from their account page.</p>
       </Section>
 

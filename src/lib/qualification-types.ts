@@ -4,33 +4,36 @@ export const OTHER_TYPE = "__other__";
 
 export const QUALIFICATION_GROUPS: { group: string; items: string[] }[] = [
   {
-    group: "Professional registration",
+    group: "Licenses and registration",
     items: [
-      "COREN registration (engineers)",
-      "ARCON registration (architects)",
-      "QSRBN registration (quantity surveyors)",
-      "NIOB or CORBON registration (builders)",
+      "California contractor license (CSLB)",
+      "Professional engineer license (PE)",
+      "Architect license (California Architects Board)",
+      "Journeyman or electrician certification",
+      "Plumbing, HVAC or other trade license",
       "Trade association membership",
     ],
   },
   {
     group: "Training and education",
     items: [
-      "Trade test certificate",
       "Apprenticeship completion certificate",
+      "OSHA 10 or OSHA 30 card",
       "Technical or vocational certificate",
-      "Diploma or HND",
-      "Degree certificate",
+      "Associate's degree or diploma",
+      "Bachelor's degree or higher",
       "Short course or training certificate",
     ],
   },
   {
     group: "Identity and business",
     items: [
-      "Government ID (NIN slip, driver's licence, passport or voter's card)",
-      "Company registration certificate (CAC)",
-      "Tax clearance or TIN certificate",
-      "Business insurance certificate",
+      "Government ID (driver's license, state ID or passport)",
+      "Business license or Secretary of State registration",
+      "EIN letter (IRS) or tax registration",
+      "General liability insurance certificate",
+      "Workers' compensation insurance certificate",
+      "Contractor bond",
     ],
   },
   {

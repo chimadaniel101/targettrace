@@ -1,6 +1,6 @@
-// Phone numbers: US (10 digits, optional +1 or 1 in front) and Nigerian numbers are both accepted.
+// US phone numbers: 10 digits, with an optional +1 or 1 in front (area code and exchange cannot start with 0 or 1).
 // Used when workers register and when the chat assistant picks a number out of a message.
-export const PHONE_SEARCH = /(?:\+?234|0)[789][01]\d{8}|(?:\+?1)?[2-9]\d{2}[2-9]\d{6}/;
+export const PHONE_SEARCH = /(?:\+?1)?[2-9]\d{2}[2-9]\d{6}/;
 const PHONE_FULL = new RegExp(`^(?:${PHONE_SEARCH.source})$`);
 
 export const cleanPhone = (s: string) => s.replace(/[\s().-]/g, "");

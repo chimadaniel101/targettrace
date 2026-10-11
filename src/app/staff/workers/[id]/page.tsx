@@ -2,7 +2,7 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import { db } from "@/lib/db";
 import { assertStaff } from "@/lib/auth/staff";
-import { when, naira } from "@/lib/format";
+import { when, usd } from "@/lib/format";
 import { planById } from "@/lib/plans";
 import WorkerReviewActions from "@/components/WorkerReviewActions";
 
@@ -29,10 +29,10 @@ export default async function StaffWorker({ params }: { params: Promise<{ id: st
     ["Trade", w.service.name],
     ["City", w.location.city],
     ["Experience", `${w.yearsExp} years`],
-    ["Starting price", naira(w.priceFrom)],
+    ["Starting price", usd(w.priceFrom)],
     ["Plan", plan.name],
     ...(w.businessName ? ([["Business name", w.businessName]] as [string, string][]) : []),
-    ...(w.rcNumber ? ([["CAC number", w.rcNumber]] as [string, string][]) : []),
+    ...(w.rcNumber ? ([["Business license or entity no.", w.rcNumber]] as [string, string][]) : []),
     ["Joined", when(w.createdAt)],
   ];
 

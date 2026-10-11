@@ -1,7 +1,7 @@
 import Link from "next/link";
 import { db } from "@/lib/db";
 import { assertStaff } from "@/lib/auth/staff";
-import { when, naira } from "@/lib/format";
+import { when, usd } from "@/lib/format";
 
 // Signed-in staff area: always rendered per request, so navigations may wait on the server.
 export const instant = false;
@@ -40,7 +40,7 @@ export default async function StaffJobs() {
               <p className="mt-3 line-clamp-3 whitespace-pre-wrap text-muted">{j.description}</p>
               <div className="mt-3 flex flex-wrap gap-x-6 gap-y-1 text-xs">
                 <span><span className="text-faint">Phone:</span> {j.contactPhone ?? "Not given"}</span>
-                {j.budget != null && <span><span className="text-faint">Budget:</span> {naira(j.budget)}</span>}
+                {j.budget != null && <span><span className="text-faint">Budget:</span> {usd(j.budget)}</span>}
                 {j.timeframe && <span><span className="text-faint">When:</span> {j.timeframe}</span>}
                 <span>
                   <span className="text-faint">Sent to:</span>{" "}

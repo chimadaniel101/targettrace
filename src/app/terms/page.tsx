@@ -73,7 +73,7 @@ export default function Terms() {
 
       <Section n={9} title="Availability and liability">
         <p>
-          We try to keep the site working, but we do not promise it will always be available or free of errors. To the extent the law allows, we are not responsible for losses that come from work done by a worker, from a customer and worker failing to agree, or from the site being unavailable. Nothing in these terms limits any right you have under Nigerian law that cannot be limited.
+          We try to keep the site working, but we do not promise it will always be available or free of errors. To the extent the law allows, we are not responsible for losses that come from work done by a worker, from a customer and worker failing to agree, or from the site being unavailable. Nothing in these terms limits any right you have under California or other applicable law that cannot be limited.
         </p>
       </Section>
 
@@ -85,7 +85,7 @@ export default function Terms() {
 
       <Section n={11} title="Changes and governing law">
         <p>
-          We may change these terms and will update the date at the top when we do. Continuing to use the site after a change means you accept it. These terms are governed by the laws of the Federal Republic of Nigeria.
+          We may change these terms and will update the date at the top when we do. Continuing to use the site after a change means you accept it. These terms are governed by the laws of the State of California, United States.
         </p>
       </Section>
 

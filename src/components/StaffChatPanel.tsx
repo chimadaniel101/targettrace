@@ -8,7 +8,7 @@ type State = { mode: string; needsHuman: boolean; status: string };
 
 const LABEL = { CUSTOMER: "Customer", BOT: "Assistant", OPERATOR: "Staff" } as const;
 const time = (iso: string) =>
-  new Intl.DateTimeFormat("en-GB", { hour: "2-digit", minute: "2-digit", timeZone: "Africa/Lagos" }).format(new Date(iso));
+  new Intl.DateTimeFormat("en-US", { hour: "numeric", minute: "2-digit", timeZone: "America/Los_Angeles" }).format(new Date(iso));
 
 export default function StaffChatPanel({ chatId, initial, initialState }: { chatId: string; initial: Msg[]; initialState: State }) {
   const router = useRouter();

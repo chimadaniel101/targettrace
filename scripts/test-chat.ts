@@ -12,7 +12,7 @@ import { chatReply, describeProvider } from "../src/lib/chat/ai";
 const db = new PrismaClient();
 
 async function main() {
-  const question = process.argv.slice(2).join(" ").trim() || "I am looking for an engineer in Lagos";
+  const question = process.argv.slice(2).join(" ").trim() || "I am looking for an engineer in Los Angeles";
   console.log(`Using ${describeProvider()}`);
   console.log(`\nCustomer: ${question}\n`);
 

@@ -1,6 +1,6 @@
 import type { ReactNode } from "react";
 
-export const LEGAL_UPDATED = "10 October 2026";
+export const LEGAL_UPDATED = "11 October 2026";
 export const CONTACT_EMAIL = "targettracenet@gmail.com";
 
 export function LegalPage({ title, intro, children }: { title: string; intro: string; children: ReactNode }) {

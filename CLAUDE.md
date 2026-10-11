@@ -3,7 +3,7 @@
 No secrets are in this file. Real keys live only in `.env` (git-ignored) and in the Vercel project settings.
 
 ## What this is
-A marketplace connecting customers with verified construction workers in Nigeria (plumbers, electricians, engineers, masons, and so on), with a 24/7 chat assistant and a staff back office. Owner of the project: a software-engineering student who is **not a daily terminal user**: explain plainly, give click-by-click steps, and avoid jargon.
+A marketplace connecting customers with verified construction workers in California (plumbers, electricians, engineers, masons, and so on). The client moved it from Nigeria to California on 11 October 2026: towns are California cities plus an "Other (type your own)" option (typed towns are stored as `Location.custom = true` and kept out of pick lists), money is US dollars (whole dollars), times are Pacific (`src/lib/format.ts`), phones are US numbers (`src/lib/phone.ts`), the legal pages mention California (a California lawyer should review them), and document types are California licences (`src/lib/qualification-types.ts`), with a 24/7 chat assistant and a staff back office. Owner of the project: a software-engineering student who is **not a daily terminal user**: explain plainly, give click-by-click steps, and avoid jargon.
 
 ## Where things are
 - Live site: https://targettrace.vercel.app (Vercel project `unkwnthebrand/targettrace`, free Hobby plan; production deploys are done from this folder with `npx vercel deploy --prod`; GitHub is NOT connected to Vercel, so pushing does not deploy)
@@ -36,7 +36,7 @@ Next.js (App Router, Cache Components), React, TypeScript, Tailwind, Prisma 6 + 
 - Ask before anything outward-facing (pushing, publishing, deleting, sending real email). The owner says "push it" to approve a push, and expects a check for secrets first.
 
 ## Still to do (owner will say when)
-1. Paystack payments (start account verification early: it takes days). Plans have no prices yet.
+1. Card payments (Stripe is the usual choice for California/US; Paystack was the earlier Nigerian plan). Plans have no prices yet.
 2. Decide for Professional/Business plans: free period vs "coming soon". Currently they register free.
 3. Custom domain (then update `APP_URL`, `MAIL_FROM`, and make emails stop landing in spam).
 4. Separate development database (Neon branch).

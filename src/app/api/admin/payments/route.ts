@@ -25,11 +25,11 @@ export async function POST(req: Request) {
   }
 
   const email = String(body.email ?? "").trim().toLowerCase();
-  const amount = Number(String(body.amount ?? "").replace(/[,\s₦]/g, ""));
+  const amount = Number(String(body.amount ?? "").replace(/[,\s$]/g, ""));
   const note = String(body.note ?? "").trim().slice(0, 300);
   const reference = String(body.reference ?? "").trim().slice(0, 100) || null;
 
-  if (!Number.isInteger(amount) || amount <= 0 || amount > 100_000_000) return bad("Enter the amount in naira, as a whole number.");
+  if (!Number.isInteger(amount) || amount <= 0 || amount > 100_000_000) return bad("Enter the amount in US dollars, as a whole number.");
   const worker = await db.workerProfile.findFirst({ where: { user: { email } } });
   if (!worker) return bad("No worker has that email address.");
   if (reference && (await db.payment.findUnique({ where: { reference } }))) return bad("That reference has already been recorded.");

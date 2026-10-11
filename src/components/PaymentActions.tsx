@@ -37,7 +37,7 @@ export function RecordPayment() {
   return (
     <form onSubmit={submit} className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
       <input name="email" type="email" required placeholder="Worker's email" aria-label="Worker's email" className={input} />
-      <input name="amount" required inputMode="numeric" placeholder="Amount (₦)" aria-label="Amount in naira" className={input} />
+      <input name="amount" required inputMode="numeric" placeholder="Amount ($)" aria-label="Amount in US dollars" className={input} />
       <input name="reference" placeholder="Reference (optional)" aria-label="Reference" maxLength={100} className={input} />
       <input name="note" placeholder="Note (optional)" aria-label="Note" maxLength={300} className={input} />
       <div className="sm:col-span-2 lg:col-span-4">

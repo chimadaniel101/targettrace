@@ -59,7 +59,7 @@ How to behave:
           description: { type: "string", description: "What the customer needs done" },
           contact_phone: { type: "string", description: "Customer's phone number" },
           contact_name: { type: "string" },
-          budget_ngn: { type: "number" },
+          budget_usd: { type: "number" },
           timeframe: { type: "string" },
         },
         required: ["service", "city", "description", "contact_phone"],
@@ -119,7 +119,7 @@ How to behave:
             description: String(inp.description),
             contactPhone: String(inp.contact_phone),
             contactName: inp.contact_name ? String(inp.contact_name) : undefined,
-            budget: typeof inp.budget_ngn === "number" ? inp.budget_ngn : undefined,
+            budget: typeof inp.budget_usd === "number" ? inp.budget_usd : undefined,
             timeframe: inp.timeframe ? String(inp.timeframe) : undefined,
           });
         } else if (c.name === "contact_operator") {

@@ -227,8 +227,8 @@ function Register({ services, cities, initialPlan }: Pick<Props, "services" | "c
             <input id="yearsExp" name="yearsExp" type="number" min={0} max={60} defaultValue={0} className={input} />
           </div>
           <div>
-            <label className={label} htmlFor="priceFrom">Typical starting price (₦)</label>
-            <input id="priceFrom" name="priceFrom" inputMode="numeric" placeholder="e.g. 20000" className={input} />
+            <label className={label} htmlFor="priceFrom">Typical starting price ($)</label>
+            <input id="priceFrom" name="priceFrom" inputMode="numeric" placeholder="e.g. 85" className={input} />
           </div>
           {isBusiness && (
             <>
@@ -237,8 +237,8 @@ function Register({ services, cities, initialPlan }: Pick<Props, "services" | "c
                 <input id="businessName" name="businessName" required maxLength={120} className={input} />
               </div>
               <div>
-                <label className={label} htmlFor="rcNumber">Company registration no. (CAC)</label>
-                <input id="rcNumber" name="rcNumber" maxLength={40} placeholder="RC 1234567" className={input} />
+                <label className={label} htmlFor="rcNumber">Business license or entity number</label>
+                <input id="rcNumber" name="rcNumber" maxLength={40} placeholder="e.g. CSLB license no." className={input} />
               </div>
             </>
           )}

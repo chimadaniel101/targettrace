@@ -91,7 +91,7 @@ model WorkerProfile {
   locationId    String
   location      Location @relation(fields: [locationId], references: [id])
   yearsExp      Int      @default(0)
-  priceFrom     Int? // NGN, typical starting price
+  priceFrom     Int? // US dollars, typical starting price
   available     Boolean  @default(true)
   // plan: FREE | PROFESSIONAL (single-person business) | BUSINESS (registered company). See src/lib/plans.ts
   plan          String   @default("FREE")
@@ -100,7 +100,7 @@ model WorkerProfile {
   ratingCount   Int      @default(0)
   createdAt     DateTime @default(now())
 
-  rcNumber      String? // company registration number (CAC), BUSINESS plan
+  rcNumber      String? // business license or entity number, BUSINESS plan
   verificationNote String? // staff note shown to the worker (e.g. why more documents are needed)
   verifiedAt       DateTime?
   verifiedById     String? // staff user who made the last decision
@@ -117,7 +117,7 @@ model Payment {
   id           String        @id @default(cuid())
   workerId     String
   worker       WorkerProfile @relation(fields: [workerId], references: [id])
-  amount       Int // NGN
+  amount       Int // US dollars (whole dollars)
   plan         String // plan the worker was on when paying
   method       String        @default("MANUAL")
   reference    String?       @unique // e.g. bank transfer or Paystack reference

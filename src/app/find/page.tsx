@@ -44,7 +44,7 @@ async function Results({ searchParams }: { searchParams: Params }) {
               <div className="font-semibold">{w.businessName ?? w.user.name}</div>
               <div className="text-sm text-muted">{w.service.name} · {w.location.city}</div>
               <div className="mt-3 text-sm">{w.yearsExp} yrs experience</div>
-              {w.priceFrom != null && <div className="text-sm">From ₦{w.priceFrom.toLocaleString()}</div>}
+              {w.priceFrom != null && <div className="text-sm">From ${w.priceFrom.toLocaleString("en-US")}</div>}
             </div>
           ))}
         </div>

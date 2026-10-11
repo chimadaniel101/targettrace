@@ -1,4 +1,4 @@
-// Worker plans. Set `price` (NGN per month) later; null shows "Pricing coming soon".
+// Worker plans. Set `price` (US dollars per month) later; null shows "Pricing coming soon".
 export type PlanId = "FREE" | "PROFESSIONAL" | "BUSINESS";
 
 export type Plan = {
@@ -67,4 +67,4 @@ export const PLANS: Plan[] = [
 export const planById = (id: string) => PLANS.find((p) => p.id === id) ?? PLANS[0];
 
 export const priceLabel = (p: Plan) =>
-  p.price === 0 ? "Free" : p.price == null ? "Pricing coming soon" : `₦${p.price.toLocaleString()}/month`;
+  p.price === 0 ? "Free" : p.price == null ? "Pricing coming soon" : `$${p.price.toLocaleString("en-US")}/month`;

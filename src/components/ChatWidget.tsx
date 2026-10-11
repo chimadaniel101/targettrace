@@ -147,7 +147,7 @@ export default function ChatWidget() {
                     <div className="mt-1 text-xs text-faint">
                       {w.yearsExp} yrs experience
                       {w.rating != null ? ` · rated ${w.rating}` : ""}
-                      {w.priceFrom != null ? ` · from ₦${w.priceFrom.toLocaleString()}` : ""}
+                      {w.priceFrom != null ? ` · from $${w.priceFrom.toLocaleString("en-US")}` : ""}
                     </div>
                   </div>
                 ))}

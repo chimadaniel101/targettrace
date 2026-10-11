@@ -5,15 +5,17 @@ import { hasPasskey } from "@/lib/auth/passkey";
 import { PLANS, planById } from "@/lib/plans";
 import { RecordPayment, VoidPayment } from "@/components/PaymentActions";
 import { LockButton } from "@/components/PasskeyForm";
+import { TIME_ZONE } from "@/lib/format";
 
 export const instant = false;
 
-const naira = (n: number) => `₦${n.toLocaleString("en-NG")}`;
-const LAGOS = 60 * 60 * 1000; // Nigeria is UTC+1 all year
-const dayKey = (d: Date) => new Date(d.getTime() + LAGOS).toISOString().slice(0, 10);
+const usd = (n: number) => `$${n.toLocaleString("en-US")}`;
+// Days and months are counted in California time (Pacific, which changes with daylight saving).
+const dayFmt = new Intl.DateTimeFormat("en-CA", { timeZone: TIME_ZONE }); // gives YYYY-MM-DD
+const dayKey = (d: Date) => dayFmt.format(d);
 const monthKey = (d: Date) => dayKey(d).slice(0, 7);
-const monthLabel = (k: string) => new Date(`${k}-01T12:00:00Z`).toLocaleDateString("en-GB", { month: "short", year: "numeric", timeZone: "UTC" });
-const when = (d: Date) => d.toLocaleDateString("en-GB", { day: "numeric", month: "short", year: "numeric", timeZone: "Africa/Lagos" });
+const monthLabel = (k: string) => new Date(`${k}-01T12:00:00Z`).toLocaleDateString("en-US", { month: "short", year: "numeric", timeZone: "UTC" });
+const when = (d: Date) => d.toLocaleDateString("en-US", { day: "numeric", month: "short", year: "numeric", timeZone: TIME_ZONE });
 
 function count<T>(rows: T[], key: (r: T) => string) {
   const m = new Map<string, number>();
@@ -154,9 +156,9 @@ export default async function Reports() {
       <section aria-labelledby="inc">
         <h2 id="inc" className="text-xl">Income</h2>
         <div className="mt-5 grid gap-4 sm:grid-cols-3">
-          <Stat label="This month" value={naira(incomeIn(thisMonth))} />
-          <Stat label="Last month" value={naira(incomeIn(lastMonth))} />
-          <Stat label="All time" value={naira(sum(paid))} hint={`${paid.length} payment${paid.length === 1 ? "" : "s"}`} />
+          <Stat label="This month" value={usd(incomeIn(thisMonth))} />
+          <Stat label="Last month" value={usd(incomeIn(lastMonth))} />
+          <Stat label="All time" value={usd(sum(paid))} hint={`${paid.length} payment${paid.length === 1 ? "" : "s"}`} />
         </div>
         {unpriced.length > 0 && (
           <p className="mt-4 rounded-lg border border-line bg-section px-4 py-3 text-sm text-muted">
@@ -170,7 +172,7 @@ export default async function Reports() {
             <ul className="mt-4 space-y-3">
               {monthRows.map(([label, n]) => (
                 <li key={label} className="text-sm">
-                  <div className="flex justify-between"><span>{label}</span><span className="font-mono text-muted">{naira(n)}</span></div>
+                  <div className="flex justify-between"><span>{label}</span><span className="font-mono text-muted">{usd(n)}</span></div>
                   <div className="mt-1 h-1.5 rounded-full bg-card-hi"><div className="h-1.5 rounded-full bg-brand" style={{ width: `${(n / monthMax) * 100}%` }} /></div>
                 </li>
               ))}
@@ -182,7 +184,7 @@ export default async function Reports() {
               <thead className="text-left text-muted"><tr><th className="pb-2 font-medium">Plan</th><th className="pb-2 font-medium">Workers</th><th className="pb-2 text-right font-medium">Income</th></tr></thead>
               <tbody className="divide-y divide-line">
                 {planRows.map((r) => (
-                  <tr key={r.plan.id}><td className="py-2.5">{r.plan.name}</td><td className="py-2.5 font-mono">{r.workers}</td><td className="py-2.5 text-right font-mono">{naira(r.income)}</td></tr>
+                  <tr key={r.plan.id}><td className="py-2.5">{r.plan.name}</td><td className="py-2.5 font-mono">{r.workers}</td><td className="py-2.5 text-right font-mono">{usd(r.income)}</td></tr>
                 ))}
               </tbody>
             </table>
@@ -207,7 +209,7 @@ export default async function Reports() {
                   <td className="px-5 py-3">{p.worker.user.name}<div className="text-xs text-faint no-underline">{p.worker.user.email}</div></td>
                   <td className="px-5 py-3">{planById(p.plan).name}</td>
                   <td className="px-5 py-3 font-mono text-xs">{p.reference ?? "None"}</td>
-                  <td className="px-5 py-3 text-right font-mono">{naira(p.amount)}</td>
+                  <td className="px-5 py-3 text-right font-mono">{usd(p.amount)}</td>
                   <td className="px-5 py-3 text-right">{p.status === "PAID" ? <VoidPayment id={p.id} /> : <span className="text-xs">Void</span>}</td>
                 </tr>
               ))}
