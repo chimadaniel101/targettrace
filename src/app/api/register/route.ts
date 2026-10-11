@@ -3,7 +3,9 @@ import { sendVerificationEmail } from "@/lib/emailVerification";
 import { db } from "@/lib/db";
 import { hashPassword } from "@/lib/auth/password";
 import { startSession } from "@/lib/auth/session";
-import { allow } from "@/lib/auth/throttle";
+import { allow, clientIp } from "@/lib/auth/throttle";
+import { sameOrigin } from "@/lib/auth/origin";
+import { passwordProblem } from "@/lib/auth/password-policy";
 import { saveQualification, MAX_FILES_PER_UPLOAD } from "@/lib/uploads";
 import { cleanPhone, isValidPhone } from "@/lib/phone";
 import { cleanPlace, DEFAULT_COUNTRY, OTHER_PLACE } from "@/lib/locations";
@@ -14,8 +16,8 @@ const str = (f: FormData, k: string, max = 200) => String(f.get(k) ?? "").trim()
 
 export async function POST(req: Request) {
   // Each sign-up sends an email and can store files, so one visitor can't create accounts without limit.
-  const ip = req.headers.get("x-forwarded-for")?.split(",")[0]?.trim() || "unknown";
-  if (!allow(`register-ip:${ip}`, 6, 60 * 60 * 1000)) return fail("Too many sign-ups from your connection. Please try again later.", 429);
+  if (!sameOrigin(req)) return fail("Forbidden", 403);
+  if (!(await allow(`register-ip:${clientIp(req)}`, 6, 60 * 60 * 1000))) return fail("Too many sign-ups from your connection. Please try again later.", 429);
 
   let form: FormData;
   try {
@@ -44,7 +46,8 @@ export async function POST(req: Request) {
   if (name.length < 2) return fail("Please enter your name.");
   if (!/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(email)) return fail("Please enter a valid email address.");
   if (!isValidPhone(phone)) return fail("Please enter a valid phone number, e.g. (415) 555-0132.");
-  if (password.length < 8) return fail("Your password must be at least 8 characters.");
+  const weak = passwordProblem(password, { email, name });
+  if (weak) return fail(weak);
   if (!PLANS.includes(plan)) return fail("Please choose a plan.");
   if (plan === "BUSINESS" && businessName.length < 2) return fail("Please enter your business name.");
   if (files.length > MAX_FILES_PER_UPLOAD) return fail(`You can upload up to ${MAX_FILES_PER_UPLOAD} files at once.`);

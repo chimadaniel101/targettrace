@@ -1,7 +1,8 @@
 import { NextResponse, after } from "next/server";
 import { createHash, randomBytes } from "node:crypto";
 import { db } from "@/lib/db";
-import { allow } from "@/lib/auth/throttle";
+import { allow, clientIp } from "@/lib/auth/throttle";
+import { sameOrigin } from "@/lib/auth/origin";
 import { appUrl, sendMail } from "@/lib/mailer";
 
 const RESET_MINUTES = 60;
@@ -11,6 +12,7 @@ const hashToken = (t: string) => createHash("sha256").update(t).digest("hex");
 const SAME = { ok: true, message: "If that email has an account, we've sent a link to reset the password." };
 
 export async function POST(req: Request) {
+  if (!sameOrigin(req)) return NextResponse.json({ error: "Forbidden" }, { status: 403 });
   let body: { email?: string };
   try {
     body = await req.json();
@@ -22,12 +24,11 @@ export async function POST(req: Request) {
     return NextResponse.json({ error: "Please enter a valid email address." }, { status: 400 });
   }
 
-  const ip = req.headers.get("x-forwarded-for")?.split(",")[0]?.trim() || "unknown";
-  if (!allow(`forgot-ip:${ip}`, 10, 60 * 60 * 1000)) {
+  if (!(await allow(`forgot-ip:${clientIp(req)}`, 10, 60 * 60 * 1000))) {
     return NextResponse.json({ error: "Too many requests. Please try again later." }, { status: 429 });
   }
   // Per-email cap: extra requests are silently ignored, so nobody can flood an inbox.
-  if (!allow(`forgot:${email}`, 3, 60 * 60 * 1000)) return NextResponse.json(SAME);
+  if (!(await allow(`forgot:${email}`, 3, 60 * 60 * 1000))) return NextResponse.json(SAME);
 
   // The slow part (database + email) runs after the reply, so response time doesn't reveal whether the account exists.
   after(async () => {

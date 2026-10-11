@@ -24,6 +24,7 @@ export async function GET(_req: Request, ctx: { params: Promise<{ id: string }> 
       "Content-Disposition": `inline; filename="${q.filename.replace(/"/g, "")}"`,
       "X-Content-Type-Options": "nosniff",
       "Cache-Control": "private, no-store",
+      "Cross-Origin-Resource-Policy": "same-origin",
     },
   });
 }

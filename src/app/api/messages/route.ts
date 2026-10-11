@@ -25,7 +25,7 @@ export async function POST(req: Request) {
   }
   const text = cleanBody(body.body);
   if (!text) return bad("Write a message first.");
-  if (!allow(`dm-msg:${user.id}`, 20, 60 * 1000)) return bad("You are sending messages very quickly. Please wait a moment.", 429);
+  if (!(await allow(`dm-msg:${user.id}`, 20, 60 * 1000))) return bad("You are sending messages very quickly. Please wait a moment.", 429);
 
   const worker = await db.workerProfile.findUnique({
     where: { id: String(body.workerId ?? "") },
@@ -46,7 +46,7 @@ export async function POST(req: Request) {
   }
 
   // limits on opening NEW conversations, so one account cannot write to every worker
-  if (!allow(`dm-new:${user.id}`, 5, 60 * 60 * 1000) || !allow(`dm-new-day:${user.id}`, 15, 24 * 60 * 60 * 1000)) {
+  if (!(await allow(`dm-new:${user.id}`, 5, 60 * 60 * 1000)) || !(await allow(`dm-new-day:${user.id}`, 15, 24 * 60 * 60 * 1000))) {
     return bad("You have started a lot of conversations. Please try again later.", 429);
   }
 

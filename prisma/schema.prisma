@@ -265,3 +265,11 @@ model DirectMessage {
 
   @@index([threadId, createdAt])
 }
+
+// Counters behind the rate limits (failed sign-ins, sign-ups, messages and so on). They live in the database so the
+// limits hold across all of Vercel's servers, not just one. Old rows are cleaned up automatically.
+model RateLimit {
+  key         String   @id
+  count       Int
+  windowStart DateTime @default(now())
+}

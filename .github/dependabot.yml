@@ -1,0 +1,12 @@
+# Checks every week for newer versions of the libraries the site uses and opens a pull request for security fixes
+# and updates. Needs "Dependabot" switched on for the repository in GitHub (Settings, Advanced Security).
+version: 2
+updates:
+  - package-ecosystem: "npm"
+    directory: "/"
+    schedule:
+      interval: "weekly"
+    open-pull-requests-limit: 5
+    groups:
+      minor-and-patch:
+        update-types: ["minor", "patch"]

@@ -3,7 +3,8 @@ import { db } from "@/lib/db";
 import { sendVerificationEmail } from "@/lib/emailVerification";
 import { hashPassword } from "@/lib/auth/password";
 import { startSession } from "@/lib/auth/session";
-import { allow } from "@/lib/auth/throttle";
+import { allow, clientIp } from "@/lib/auth/throttle";
+import { passwordProblem } from "@/lib/auth/password-policy";
 import { sameOrigin } from "@/lib/auth/origin";
 
 const fail = (error: string, status = 400) => NextResponse.json({ error }, { status });
@@ -11,8 +12,7 @@ const fail = (error: string, status = 400) => NextResponse.json({ error }, { sta
 // A simple customer account: just enough to message workers.
 export async function POST(req: Request) {
   if (!sameOrigin(req)) return fail("Forbidden", 403);
-  const ip = req.headers.get("x-forwarded-for")?.split(",")[0]?.trim() || "unknown";
-  if (!allow(`register-ip:${ip}`, 6, 60 * 60 * 1000)) return fail("Too many sign-ups from your connection. Please try again later.", 429);
+  if (!(await allow(`register-ip:${clientIp(req)}`, 6, 60 * 60 * 1000))) return fail("Too many sign-ups from your connection. Please try again later.", 429);
 
   let body: { name?: string; email?: string; password?: string };
   try {
@@ -26,7 +26,8 @@ export async function POST(req: Request) {
 
   if (name.length < 2) return fail("Please enter your name.");
   if (!/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(email)) return fail("Please enter a valid email address.");
-  if (password.length < 8) return fail("Your password must be at least 8 characters.");
+  const weak = passwordProblem(password, { email, name });
+  if (weak) return fail(weak);
   if (await db.user.findUnique({ where: { email } })) {
     return fail("An account with this email already exists. Try signing in instead.", 409);
   }

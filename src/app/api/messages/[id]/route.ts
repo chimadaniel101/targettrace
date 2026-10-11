@@ -39,7 +39,10 @@ export async function GET(req: Request, ctx: { params: Promise<{ id: string }> }
       data: side === "customer" ? { customerReadAt: new Date() } : { workerReadAt: new Date() },
     });
   }
-  return NextResponse.json({ messages: rows.map((m) => viewOf(m, user.id)), closed: thread.closed, markedRead });
+  return NextResponse.json(
+    { messages: rows.map((m) => viewOf(m, user.id)), closed: thread.closed, markedRead },
+    { headers: { "Cache-Control": "private, no-store" } },
+  );
 }
 
 // Send a message in a conversation you are part of.
@@ -63,7 +66,7 @@ export async function POST(req: Request, ctx: { params: Promise<{ id: string }> 
   if (thread.closed) return bad("This conversation was closed by the TargetTrace team.", 403);
   const other = side === "customer" ? thread.worker.user : thread.customer;
   if (other.suspended) return bad("This person can't receive messages right now.", 403);
-  if (!allow(`dm-msg:${user.id}`, 20, 60 * 1000)) return bad("You are sending messages very quickly. Please wait a moment.", 429);
+  if (!(await allow(`dm-msg:${user.id}`, 20, 60 * 1000))) return bad("You are sending messages very quickly. Please wait a moment.", 429);
 
   const msg = await appendMessage(thread, user, side, text);
   return NextResponse.json({ ok: true, message: viewOf(msg, user.id) });

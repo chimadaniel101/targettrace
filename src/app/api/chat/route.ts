@@ -1,6 +1,8 @@
 import { NextResponse } from "next/server";
 import { db } from "@/lib/db";
-import { allow } from "@/lib/auth/throttle";
+import { randomBytes } from "node:crypto";
+import { allow, clientIp } from "@/lib/auth/throttle";
+import { sameOrigin } from "@/lib/auth/origin";
 import { chatReply } from "@/lib/chat/ai";
 import { ruleBasedReply, type BotReply } from "@/lib/chat/rules";
 
@@ -24,6 +26,7 @@ const MAX_MESSAGES_PER_CHAT = 120;
 
 // POST { conversationId?, message }
 export async function POST(req: Request) {
+  if (!sameOrigin(req)) return NextResponse.json({ error: "Forbidden" }, { status: 403 });
   let body: { conversationId?: string; message?: string };
   try {
     body = await req.json();
@@ -34,15 +37,15 @@ export async function POST(req: Request) {
   if (!text) return NextResponse.json({ error: "Empty message" }, { status: 400 });
 
   // Each message can cost money once Claude is on, so one visitor can't send them without limit.
-  const ip = req.headers.get("x-forwarded-for")?.split(",")[0]?.trim() || "unknown";
-  if (!allow(`chat-ip:${ip}`, 40, 10 * 60 * 1000)) {
+  if (!(await allow(`chat-ip:${clientIp(req)}`, 40, 10 * 60 * 1000))) {
     return NextResponse.json({ error: "You're sending messages very quickly. Please wait a minute and try again." }, { status: 429 });
   }
 
   let convo = body.conversationId
     ? await db.conversation.findUnique({ where: { id: body.conversationId } })
     : null;
-  if (!convo) convo = await db.conversation.create({ data: {} });
+  // The conversation id is what lets a browser read its own chat back, so new ones get a long random id nobody can guess.
+  if (!convo) convo = await db.conversation.create({ data: { id: randomBytes(18).toString("base64url") } });
 
   await db.message.create({ data: { conversationId: convo.id, sender: "CUSTOMER", body: text } });
   if (convo.status === "CLOSED") {

@@ -1,13 +1,21 @@
 import { NextResponse } from "next/server";
 import { db } from "@/lib/db";
 import { getCurrentUser } from "@/lib/auth/user";
+import { sameOrigin } from "@/lib/auth/origin";
+import { allow } from "@/lib/auth/throttle";
 import { saveQualification, MAX_FILES_PER_UPLOAD, MAX_FILES_PER_WORKER } from "@/lib/uploads";
 
 // Upload more qualifications from the worker's own account page.
 export async function POST(req: Request) {
+  if (!sameOrigin(req)) return NextResponse.json({ error: "Forbidden" }, { status: 403 });
   const user = await getCurrentUser();
   const profile = user?.workerProfile;
   if (!user || !profile) return NextResponse.json({ error: "Please sign in." }, { status: 401 });
+
+  // uploads store files in the database, so cap how fast one account can send them
+  if (!(await allow(`upload:${user.id}`, 20, 60 * 60 * 1000))) {
+    return NextResponse.json({ error: "You have uploaded a lot of files. Please try again later." }, { status: 429 });
+  }
 
   let form: FormData;
   try {

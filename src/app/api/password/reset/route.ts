@@ -3,12 +3,15 @@ import { createHash } from "node:crypto";
 import { db } from "@/lib/db";
 import { hashPassword } from "@/lib/auth/password";
 import { startSession } from "@/lib/auth/session";
-import { allow } from "@/lib/auth/throttle";
+import { allow, clientIp } from "@/lib/auth/throttle";
+import { sameOrigin } from "@/lib/auth/origin";
+import { passwordProblem } from "@/lib/auth/password-policy";
 
 const hashToken = (t: string) => createHash("sha256").update(t).digest("hex");
 const BAD_LINK = "This link is invalid or has expired. Please request a new one.";
 
 export async function POST(req: Request) {
+  if (!sameOrigin(req)) return NextResponse.json({ error: "Forbidden" }, { status: 403 });
   let body: { token?: string; password?: string };
   try {
     body = await req.json();
@@ -17,11 +20,8 @@ export async function POST(req: Request) {
   }
   const token = String(body.token ?? "").slice(0, 200);
   const password = String(body.password ?? "");
-  if (password.length < 8) return NextResponse.json({ error: "Your password must be at least 8 characters." }, { status: 400 });
-  if (password.length > 200) return NextResponse.json({ error: "That password is too long." }, { status: 400 });
 
-  const ip = req.headers.get("x-forwarded-for")?.split(",")[0]?.trim() || "unknown";
-  if (!allow(`reset-ip:${ip}`, 20, 60 * 60 * 1000)) {
+  if (!(await allow(`reset-ip:${clientIp(req)}`, 20, 60 * 60 * 1000))) {
     return NextResponse.json({ error: "Too many attempts. Please try again later." }, { status: 429 });
   }
 
@@ -29,6 +29,8 @@ export async function POST(req: Request) {
   if (!reset || reset.usedAt || reset.expiresAt.getTime() < Date.now() || reset.user.suspended) {
     return NextResponse.json({ error: BAD_LINK }, { status: 400 });
   }
+  const weak = passwordProblem(password, { email: reset.user.email, name: reset.user.name });
+  if (weak) return NextResponse.json({ error: weak }, { status: 400 });
 
   const passwordHash = await hashPassword(password);
   const now = new Date();
