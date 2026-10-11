@@ -1,0 +1,7 @@
+# Files that must never be uploaded when deploying from this computer.
+# The site's real settings live in Vercel (Settings, Environment Variables), not in a file.
+.env
+.env.*
+!.env.example
+storage/
+*.bak
