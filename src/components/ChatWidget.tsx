@@ -14,7 +14,7 @@ type Worker = {
 const GREETING: Msg = {
   id: "greeting",
   sender: "BOT",
-  body: "Hello. Tell me what you need and where. For example: “I need an engineer in Lagos”.",
+  body: "Hello. Tell me what you need and where. For example: “I need an engineer in Los Angeles”.",
 };
 const planLabel: Record<string, string> = { FREE: "", PROFESSIONAL: "Independent pro", BUSINESS: "Business" };
 
@@ -163,7 +163,7 @@ export default function ChatWidget() {
 
           {msgs.length <= 1 && (
             <div className="flex flex-wrap gap-2 px-4 pb-2">
-              {["I need an engineer in Lagos", "Find me a plumber in Abuja", "I need a tiler in Ibadan"].map((q) => (
+              {["I need an engineer in Los Angeles", "Find me a plumber in San Diego", "I need a tiler in Sacramento"].map((q) => (
                 <button key={q} onClick={() => send(q)} className="rounded-md border border-line px-2.5 py-1 text-xs text-soft hover:bg-card-hi">
                   {q}
                 </button>

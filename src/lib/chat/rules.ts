@@ -2,9 +2,10 @@ import {
   createJobRequest, findWorkers, getCatalogForBot, requestOperator,
   type Preference, type WorkerCard,
 } from "./actions";
+import { findPhone } from "@/lib/phone";
 
 // Built-in assistant. Free, instant, needs no account. Claude replaces it when ANTHROPIC_API_KEY is set.
-// It finds the trade and city (tolerating typos and everyday Nigerian phrasing), answers common
+// It finds the trade and city (tolerating typos and everyday phrasing), answers common
 // questions with fixed, honest answers, and hands off to a person when asked or when upset.
 
 // unclear = the built-in assistant did not understand the message (so an AI, if configured, gets a chance).
@@ -41,14 +42,18 @@ const TYPO_ROOTS: Record<string, string[]> = {
 
 // ---------- where ----------
 const CITY_ALIASES: Record<string, string[]> = {
-  Lagos: ["lasgidi", "ikeja", "lekki", "yaba", "surulere", "ajah", "ikorodu", "mushin", "festac", "ikoyi", "victoria island", "vi"],
-  Abuja: ["fct", "gwarinpa", "wuse", "maitama", "garki", "kubwa", "asokoro", "lugbe"],
-  "Port Harcourt": ["ph", "harcourt", "rumuola"],
+  "Los Angeles": ["la", "l.a.", "hollywood", "santa monica", "pasadena", "burbank", "glendale", "inglewood", "torrance"],
+  "San Francisco": ["sf", "san fran", "frisco", "daly city"],
+  "San Diego": ["la jolla", "chula vista", "carlsbad"],
+  "San Jose": ["santa clara", "sunnyvale", "cupertino", "milpitas"],
+  Sacramento: ["sac", "sacto", "elk grove", "roseville", "folsom"],
+  "Long Beach": ["lakewood", "signal hill"],
+  Oakland: ["berkeley", "alameda", "emeryville"],
+  Anaheim: ["irvine", "santa ana", "fullerton", "orange county"],
 };
 
 // ---------- helpers ----------
-const phoneRe = /(?:\+?234|0)[789][01]\d{8}/;
-const grabPhone = (t: string) => t.replace(/[\s-]/g, "").match(phoneRe)?.[0];
+const grabPhone = (t: string) => findPhone(t);
 
 function lev(a: string, b: string, max: number) {
   if (Math.abs(a.length - b.length) > max) return max + 1;
@@ -110,7 +115,7 @@ const A = {
     "I'm sorry about that. I'm bringing in one of our team now so they can look into it properly. Please stay on this chat and they'll reply here.",
   human: "Of course. I'm bringing in one of our team now. Please stay on this chat and they'll reply here.",
   menu:
-    "I'm not sure I understood that. I can find you a verified worker (for example: \"I need a plumber in Lagos\"), or answer questions about prices, verification or how TargetTrace works. You can also type \"human\" to talk to our team.",
+    "I'm not sure I understood that. I can find you a verified worker (for example: \"I need a plumber in San Diego\"), or answer questions about prices, verification or how TargetTrace works. You can also type \"human\" to talk to our team.",
 };
 
 // ---------- what the customer means (checked in this order) ----------
@@ -228,7 +233,7 @@ export async function ruleBasedReply(conversationId: string, customerMessages: s
   if (!service && !city) {
     // a greeting only counts when the message is short; "good evening sir, I need help with..." is a real request
     if (RE.greeting.test(last) && customerMessages.length === 1 && last.split(/\s+/).length <= 4) {
-      return { text: `Hello 👋 I can help you find a worker. What do you need, and which city are you in? For example: "I need an engineer in Lagos".` };
+      return { text: `Hello 👋 I can help you find a worker. What do you need, and which city are you in? For example: "I need an engineer in Los Angeles".` };
     }
     return { text: A.menu, unclear: true };
   }

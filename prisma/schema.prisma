@@ -68,8 +68,11 @@ model Service {
 
 model Location {
   id      String @id @default(cuid())
-  country String @default("Nigeria")
+  country String @default("United States")
   city    String
+  // custom = typed in by a worker or customer ("Other"). Hidden from the pick lists and from the chat assistant's
+  // list of covered towns, but still searchable by name.
+  custom  Boolean @default(false)
   workers WorkerProfile[]
   jobs    JobRequest[]
 

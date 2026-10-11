@@ -10,7 +10,7 @@ export async function getCatalog() {
   "use cache";
   const [services, cities] = await Promise.all([
     db.service.findMany({ orderBy: { name: "asc" } }),
-    db.location.findMany({ orderBy: { city: "asc" } }),
+    db.location.findMany({ where: { custom: false }, orderBy: { city: "asc" } }),
   ]);
   return { services, cities };
 }

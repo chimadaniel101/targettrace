@@ -5,6 +5,8 @@ import { hashPassword } from "@/lib/auth/password";
 import { startSession } from "@/lib/auth/session";
 import { allow } from "@/lib/auth/throttle";
 import { saveQualification, MAX_FILES_PER_UPLOAD } from "@/lib/uploads";
+import { cleanPhone, isValidPhone } from "@/lib/phone";
+import { cleanPlace, DEFAULT_COUNTRY, OTHER_PLACE } from "@/lib/locations";
 
 const PLANS = ["FREE", "PROFESSIONAL", "BUSINESS"];
 const fail = (error: string, status = 400) => NextResponse.json({ error }, { status });
@@ -24,11 +26,12 @@ export async function POST(req: Request) {
 
   const name = str(form, "name", 100);
   const email = str(form, "email", 200).toLowerCase();
-  const phone = str(form, "phone", 30).replace(/[\s-]/g, "");
+  const phone = cleanPhone(str(form, "phone", 30));
   const password = String(form.get("password") ?? "");
   const plan = str(form, "plan", 20).toUpperCase();
   const serviceSlug = str(form, "service", 60);
-  const city = str(form, "city", 60);
+  const cityChoice = str(form, "city", 60);
+  const cityOther = str(form, "cityOther", 80);
   const yearsExp = Math.min(60, Math.max(0, parseInt(str(form, "yearsExp", 3), 10) || 0));
   const bio = str(form, "bio", 1000);
   const priceRaw = parseInt(str(form, "priceFrom", 12).replace(/[^\d]/g, ""), 10);
@@ -40,20 +43,38 @@ export async function POST(req: Request) {
 
   if (name.length < 2) return fail("Please enter your name.");
   if (!/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(email)) return fail("Please enter a valid email address.");
-  if (!/^(?:\+?234|0)[789][01]\d{8}$/.test(phone)) return fail("Please enter a valid Nigerian phone number, e.g. 0803 123 4567.");
+  if (!isValidPhone(phone)) return fail("Please enter a valid phone number, e.g. (415) 555-0132.");
   if (password.length < 8) return fail("Your password must be at least 8 characters.");
   if (!PLANS.includes(plan)) return fail("Please choose a plan.");
   if (plan === "BUSINESS" && businessName.length < 2) return fail("Please enter your business name.");
   if (files.length > MAX_FILES_PER_UPLOAD) return fail(`You can upload up to ${MAX_FILES_PER_UPLOAD} files at once.`);
 
-  const [service, location, taken] = await Promise.all([
+  // The town is either one from the list, or "Other" with a name the worker typed.
+  let placeName = cityChoice;
+  if (cityChoice === OTHER_PLACE) {
+    const cleaned = cleanPlace(cityOther);
+    if (!cleaned) return fail("Please type the town or city you work in (letters only, up to 60 characters).");
+    placeName = cleaned;
+  }
+
+  const [service, listed, taken] = await Promise.all([
     db.service.findUnique({ where: { slug: serviceSlug } }),
-    db.location.findFirst({ where: { city } }),
+    placeName ? db.location.findFirst({ where: { city: { equals: placeName, mode: "insensitive" } } }) : null,
     db.user.findUnique({ where: { email } }),
   ]);
   if (!service) return fail("Please choose your trade.");
-  if (!location) return fail("Please choose your city.");
+  if (!placeName) return fail("Please choose your city.");
+  if (cityChoice !== OTHER_PLACE && !listed) return fail("Please choose your city.");
   if (taken) return fail("An account with this email already exists. Try signing in instead.", 409);
+
+  // a typed town that is not in the database yet becomes a "custom" location (kept out of the pick lists)
+  const location =
+    listed ??
+    (await db.location.upsert({
+      where: { country_city: { country: DEFAULT_COUNTRY, city: placeName } },
+      update: {},
+      create: { country: DEFAULT_COUNTRY, city: placeName, custom: true },
+    }));
 
   const user = await db.user.create({
     data: {

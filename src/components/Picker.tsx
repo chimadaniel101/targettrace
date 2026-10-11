@@ -4,6 +4,7 @@ import { useState } from "react";
 import { ArrowRight, Check, MapPin } from "lucide-react";
 import { GENERIC, TASKS } from "@/lib/tasks";
 import { TradeIcon } from "./TradeIcon";
+import { OTHER_PLACE } from "@/lib/locations";
 
 type Props = { services: { slug: string; name: string }[]; cities: string[] };
 
@@ -14,7 +15,11 @@ const chipOn = "border-brand bg-brand text-on-brand font-medium";
 export default function Picker({ services, cities }: Props) {
   const [service, setService] = useState("");
   const [tasks, setTasks] = useState<string[]>([]);
-  const [city, setCity] = useState("");
+  const [picked, setCity] = useState("");
+  const [typed, setTyped] = useState("");
+  // "Other" lets a customer type a town that is not in the list
+  const other = picked === OTHER_PLACE;
+  const city = other ? typed.trim() : picked;
 
   const pick = (slug: string) => {
     setService(slug);
@@ -80,7 +85,26 @@ export default function Picker({ services, cities }: Props) {
                 {c}
               </button>
             ))}
+            <button
+              onClick={() => setCity(OTHER_PLACE)}
+              aria-pressed={other}
+              className={`${chip} ${other ? chipOn : chipOff}`}
+            >
+              <MapPin size={14} strokeWidth={1.75} aria-hidden="true" />
+              Other
+            </button>
           </div>
+          {other && (
+            <input
+              value={typed}
+              onChange={(e) => setTyped(e.target.value)}
+              maxLength={60}
+              autoComplete="off"
+              placeholder="Type your town or city"
+              aria-label="Your town or city"
+              className="mt-3 w-full rounded-lg border border-line bg-card px-3.5 py-2.5 text-sm text-fg outline-none placeholder:text-faint focus:border-brand sm:max-w-xs"
+            />
+          )}
         </div>
       )}
 

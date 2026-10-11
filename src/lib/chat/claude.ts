@@ -18,7 +18,7 @@ export async function claudeReply(conversationId: string, history: Turn[]): Prom
   const slugs = services.map((s) => s.slug);
   const cityNames = cities.map((c) => c.city);
 
-  const system = `You are the 24/7 assistant for TargetTrace, a Nigerian marketplace that connects customers with verified construction workers (plumbers, electricians, engineers, masons, and so on).
+  const system = `You are the 24/7 assistant for TargetTrace, a California marketplace that connects customers with verified construction workers (plumbers, electricians, engineers, masons, and so on).
 
 Your job: work out what the customer needs and which city they are in, then use find_workers to show them who is available. Never invent workers, prices or availability. Only describe what the tools return.
 
@@ -57,7 +57,7 @@ How to behave:
           service: { type: "string", enum: slugs },
           city: { type: "string", enum: cityNames },
           description: { type: "string", description: "What the customer needs done" },
-          contact_phone: { type: "string", description: "Nigerian phone number" },
+          contact_phone: { type: "string", description: "Customer's phone number" },
           contact_name: { type: "string" },
           budget_ngn: { type: "number" },
           timeframe: { type: "string" },

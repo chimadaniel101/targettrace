@@ -5,6 +5,7 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { PLANS } from "@/lib/plans";
 import { MapPin } from "lucide-react";
+import { OTHER_PLACE } from "@/lib/locations";
 import { TradeIcon } from "./TradeIcon";
 import Select from "./Select";
 import QualificationPicker from "./QualificationPicker";
@@ -94,6 +95,7 @@ function Register({ services, cities, initialPlan }: Pick<Props, "services" | "c
   const [error, setError] = useState("");
   const [notes, setNotes] = useState<string[]>([]);
   const [busy, setBusy] = useState(false);
+  const [city, setCity] = useState("");
 
   async function submit(e: React.FormEvent<HTMLFormElement>) {
     e.preventDefault();
@@ -167,7 +169,7 @@ function Register({ services, cities, initialPlan }: Pick<Props, "services" | "c
           </div>
           <div>
             <label className={label} htmlFor="phone">Phone number</label>
-            <input id="phone" name="phone" type="tel" autoComplete="tel" required placeholder="0803 123 4567" className={input} />
+            <input id="phone" name="phone" type="tel" autoComplete="tel" required placeholder="(415) 555-0132" className={input} />
           </div>
           <div>
             <label className={label} htmlFor="reg-email">Email</label>
@@ -195,14 +197,30 @@ function Register({ services, cities, initialPlan }: Pick<Props, "services" | "c
             />
           </div>
           <div>
-            <label className={label} htmlFor="city">City you work in</label>
+            <label className={label} htmlFor="city">Town or city you work in</label>
             <Select
               id="city"
               name="city"
               required
-              placeholder="Choose your city"
-              options={cities.map((c) => ({ value: c, label: c, icon: <MapPin size={16} strokeWidth={1.75} aria-hidden="true" /> }))}
+              searchable
+              placeholder="Choose your town"
+              onChange={setCity}
+              options={[
+                ...cities.map((c) => ({ value: c, label: c, icon: <MapPin size={16} strokeWidth={1.75} aria-hidden="true" /> })),
+                { value: OTHER_PLACE, label: "Other (type your own)", icon: <MapPin size={16} strokeWidth={1.75} aria-hidden="true" /> },
+              ]}
             />
+            {city === OTHER_PLACE && (
+              <input
+                name="cityOther"
+                required
+                maxLength={60}
+                autoComplete="off"
+                placeholder="Type your town or city, e.g. Fresno"
+                aria-label="Your town or city"
+                className={`${input} mt-2`}
+              />
+            )}
           </div>
           <div>
             <label className={label} htmlFor="yearsExp">Years of experience</label>

@@ -7,7 +7,11 @@ const services = [
   "Roofer", "HVAC Technician", "Architect", "Engineer", "Quantity Surveyor",
   "Interior Worker", "General Contractor",
 ];
-const cities = ["Lagos", "Abuja", "Port Harcourt", "Ibadan", "Kano", "Enugu"];
+// California towns. Keep in step with the migration that first added them.
+const cities = [
+  "Los Angeles", "San Diego", "San Jose", "San Francisco", "Fresno",
+  "Sacramento", "Long Beach", "Oakland", "Bakersfield", "Anaheim",
+];
 
 const slug = (s: string) => s.toLowerCase().replace(/[^a-z0-9]+/g, "-");
 
@@ -17,9 +21,9 @@ async function main() {
   }
   for (const city of cities) {
     await db.location.upsert({
-      where: { country_city: { country: "Nigeria", city } },
+      where: { country_city: { country: "United States", city } },
       update: {},
-      create: { city, country: "Nigeria" },
+      create: { city, country: "United States" },
     });
   }
   console.log(`Seeded ${services.length} services, ${cities.length} cities`);

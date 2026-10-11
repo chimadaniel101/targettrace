@@ -25,14 +25,14 @@ const ORDER: Record<Preference, string[]> = {
 export async function getCatalogForBot() {
   const [services, cities] = await Promise.all([
     db.service.findMany({ orderBy: { name: "asc" } }),
-    db.location.findMany({ orderBy: { city: "asc" } }),
+    db.location.findMany({ where: { custom: false }, orderBy: { city: "asc" } }),
   ]);
   return { services, cities };
 }
 
 export async function findWorkers(service: string, city: string, preference: Preference = "any"): Promise<WorkerCard[]> {
   const rows = await db.workerProfile.findMany({
-    where: { verification: "VERIFIED", available: true, user: { suspended: false }, service: { slug: service }, location: { city } },
+    where: { verification: "VERIFIED", available: true, user: { suspended: false }, service: { slug: service }, location: { city: { equals: city, mode: "insensitive" } } },
     include: { user: true, service: true, location: true },
     take: 50,
   });

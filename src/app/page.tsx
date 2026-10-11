@@ -26,7 +26,7 @@ export default async function Home() {
       <section className="border-b border-line">
         <div className="mx-auto grid max-w-6xl items-start gap-12 px-5 pb-16 pt-14 md:grid-cols-[1fr_1.05fr] md:gap-14 md:pb-24 md:pt-20">
           <div>
-            <p data-reveal className="eyebrow">Construction marketplace · Nigeria</p>
+            <p data-reveal className="eyebrow">Construction marketplace · California</p>
             <h1 data-reveal className="mt-5 text-4xl leading-[1.1] md:text-[3.25rem]">
               Hire verified tradespeople <span className="text-brand-text">in your city.</span>
             </h1>
