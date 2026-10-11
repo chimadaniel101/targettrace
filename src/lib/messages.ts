@@ -3,6 +3,7 @@ import { after } from "next/server";
 import { db } from "@/lib/db";
 import { appUrl, sendMail } from "@/lib/mailer";
 import { cleanMultiline } from "@/lib/text";
+import { allow } from "@/lib/auth/throttle";
 
 // Private messages between a customer and a worker (see DirectThread in prisma/schema.prisma).
 
@@ -63,7 +64,8 @@ type ThreadFull = ReadState & {
 };
 
 // Adds a message to an existing conversation and emails the other person, unless they already have an unread
-// message waiting from the same sender (so a burst of messages sends one email, not ten).
+// message waiting from the same sender (so a burst of messages sends one email, not ten). notifyNewMessage then
+// applies a further cooldown per conversation, so a live chat does not send an email per message either.
 export async function appendMessage(thread: ThreadFull, sender: Person, side: Side, body: string) {
   const now = new Date();
   const recipient = side === "customer" ? thread.worker.user : thread.customer;
@@ -88,15 +90,23 @@ export async function appendMessage(thread: ThreadFull, sender: Person, side: Si
 
 const esc = (s: string) => s.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
 
+// How often one person is emailed about one conversation. In a live back-and-forth chat every message is read within
+// seconds, so without this each message would send an email; with it, the first message emails and the next ones in
+// the following minutes do not (the person is already in the conversation, and they still see everything on the site).
+const MAIL_COOLDOWN_MS = 35 * 60 * 1000;
+const MAIL_PER_PERSON_PER_HOUR = 20;
+
 // Tells someone they have a new message. The text of the message is never put in the email.
 // Never throws, and only goes to addresses that have been confirmed.
 export async function notifyNewMessage(
-  to: { name: string; email: string; emailVerifiedAt: Date | null; suspended: boolean },
+  to: { id: string; name: string; email: string; emailVerifiedAt: Date | null; suspended: boolean },
   fromName: string,
   threadId: string,
 ) {
   try {
     if (!to.emailVerifiedAt || to.suspended) return;
+    if (!(await allow(`dm-mail:${threadId}:${to.id}`, 1, MAIL_COOLDOWN_MS))) return; // already emailed about this conversation recently
+    if (!(await allow(`dm-mail-all:${to.id}`, MAIL_PER_PERSON_PER_HOUR, 60 * 60 * 1000))) return; // never a flood, whoever writes
     const first = (to.name.split(" ")[0] || "there").replace(/[\r\n]/g, " ");
     const from = fromName.replace(/[\r\n]/g, " ");
     const link = `${appUrl()}/messages/${threadId}`;
