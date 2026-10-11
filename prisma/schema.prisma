@@ -12,24 +12,27 @@ datasource db {
 
 // role: CUSTOMER | WORKER | OPERATOR | ADMIN
 model User {
-  id           String   @id @default(cuid())
-  email        String   @unique
-  passwordHash String
-  name         String
-  phone        String?
-  role         String   @default("CUSTOMER")
-  suspended    Boolean  @default(false)
+  id                String    @id @default(cuid())
+  email             String    @unique
+  passwordHash      String
+  name              String
+  phone             String?
+  role              String    @default("CUSTOMER")
+  suspended         Boolean   @default(false)
   passwordChangedAt DateTime? // sessions issued before this are no longer valid
   emailVerifiedAt   DateTime? // set when the owner clicks the confirmation link (staff accounts are pre-confirmed)
-  createdAt    DateTime @default(now())
+  createdAt         DateTime  @default(now())
 
   passwordResets     PasswordReset[]
   emailVerifications EmailVerification[]
 
   workerProfile WorkerProfile?
-  jobs          JobRequest[]    @relation("CustomerJobs")
-  conversations Conversation[]  @relation("CustomerConversations")
-  reviews       Review[]        @relation("ReviewAuthor")
+  jobs          JobRequest[]   @relation("CustomerJobs")
+  conversations Conversation[] @relation("CustomerConversations")
+  reviews       Review[]       @relation("ReviewAuthor")
+
+  directThreads DirectThread[]  @relation("CustomerThreads")
+  directSent    DirectMessage[] @relation("SentDirectMessages")
 }
 
 // One-time "forgot password" links. Only a SHA-256 hash of the token is stored, never the token itself.
@@ -59,20 +62,20 @@ model EmailVerification {
 }
 
 model Service {
-  id      String @id @default(cuid())
-  slug    String @unique
+  id      String          @id @default(cuid())
+  slug    String          @unique
   name    String
   workers WorkerProfile[]
   jobs    JobRequest[]
 }
 
 model Location {
-  id      String @id @default(cuid())
-  country String @default("United States")
+  id      String          @id @default(cuid())
+  country String          @default("United States")
   city    String
   // custom = typed in by a worker or customer ("Other"). Hidden from the pick lists and from the chat assistant's
   // list of covered towns, but still searchable by name.
-  custom  Boolean @default(false)
+  custom  Boolean         @default(false)
   workers WorkerProfile[]
   jobs    JobRequest[]
 
@@ -81,26 +84,26 @@ model Location {
 
 // verification: UNVERIFIED | PENDING | VERIFIED
 model WorkerProfile {
-  id            String   @id @default(cuid())
-  userId        String   @unique
-  user          User     @relation(fields: [userId], references: [id])
-  businessName  String?
-  bio           String   @default("")
-  serviceId     String
-  service       Service  @relation(fields: [serviceId], references: [id])
-  locationId    String
-  location      Location @relation(fields: [locationId], references: [id])
-  yearsExp      Int      @default(0)
-  priceFrom     Int? // US dollars, typical starting price
-  available     Boolean  @default(true)
+  id           String   @id @default(cuid())
+  userId       String   @unique
+  user         User     @relation(fields: [userId], references: [id])
+  businessName String?
+  bio          String   @default("")
+  serviceId    String
+  service      Service  @relation(fields: [serviceId], references: [id])
+  locationId   String
+  location     Location @relation(fields: [locationId], references: [id])
+  yearsExp     Int      @default(0)
+  priceFrom    Int? // US dollars, typical starting price
+  available    Boolean  @default(true)
   // plan: FREE | PROFESSIONAL (single-person business) | BUSINESS (registered company). See src/lib/plans.ts
-  plan          String   @default("FREE")
-  verification  String   @default("UNVERIFIED")
-  ratingAvg     Float    @default(0)
-  ratingCount   Int      @default(0)
-  createdAt     DateTime @default(now())
+  plan         String   @default("FREE")
+  verification String   @default("UNVERIFIED")
+  ratingAvg    Float    @default(0)
+  ratingCount  Int      @default(0)
+  createdAt    DateTime @default(now())
 
-  rcNumber      String? // business license or entity number, BUSINESS plan
+  rcNumber         String? // business license or entity number, BUSINESS plan
   verificationNote String? // staff note shown to the worker (e.g. why more documents are needed)
   verifiedAt       DateTime?
   verifiedById     String? // staff user who made the last decision
@@ -109,6 +112,7 @@ model WorkerProfile {
   reviews        Review[]
   qualifications Qualification[]
   payments       Payment[]
+  directThreads  DirectThread[]
 }
 
 // Money received from a worker (plan fees). Recorded by an admin for now; Paystack will write rows here later.
@@ -133,15 +137,15 @@ model Payment {
 
 // Uploaded certificates / proof of work. The bytes are stored in the database (QualificationFile), never as public files; reviewed by operators.
 model Qualification {
-  id         String        @id @default(cuid())
-  workerId   String
-  worker     WorkerProfile @relation(fields: [workerId], references: [id])
-  label      String        @default("")
-  filename   String // original name, display only
-  mime       String
-  size       Int
-  createdAt  DateTime      @default(now())
-  file       QualificationFile?
+  id        String             @id @default(cuid())
+  workerId  String
+  worker    WorkerProfile      @relation(fields: [workerId], references: [id])
+  label     String             @default("")
+  filename  String // original name, display only
+  mime      String
+  size      Int
+  createdAt DateTime           @default(now())
+  file      QualificationFile?
 }
 
 // The file bytes live in their own table so listing a worker's documents never loads them.
@@ -153,21 +157,21 @@ model QualificationFile {
 
 // status: OPEN | MATCHED | IN_PROGRESS | COMPLETED | CANCELLED
 model JobRequest {
-  id          String   @id @default(cuid())
-  customerId  String?
-  customer    User?    @relation("CustomerJobs", fields: [customerId], references: [id])
-  serviceId   String
-  service     Service  @relation(fields: [serviceId], references: [id])
-  locationId  String
-  location    Location @relation(fields: [locationId], references: [id])
-  title       String
-  description String
-  budget      Int?
-  timeframe   String?
+  id           String   @id @default(cuid())
+  customerId   String?
+  customer     User?    @relation("CustomerJobs", fields: [customerId], references: [id])
+  serviceId    String
+  service      Service  @relation(fields: [serviceId], references: [id])
+  locationId   String
+  location     Location @relation(fields: [locationId], references: [id])
+  title        String
+  description  String
+  budget       Int?
+  timeframe    String?
   contactName  String?
   contactPhone String?
-  status      String   @default("OPEN")
-  createdAt   DateTime @default(now())
+  status       String   @default("OPEN")
+  createdAt    DateTime @default(now())
 
   matches      JobMatch[]
   conversation Conversation?
@@ -226,4 +230,38 @@ model Message {
   createdAt      DateTime     @default(now())
 
   @@index([conversationId, createdAt])
+}
+
+// A private conversation between one customer and one worker. TargetTrace staff can read it (the pages say so)
+// and can close it, after which nobody can send in it. One thread per customer and worker pair.
+model DirectThread {
+  id             String          @id @default(cuid())
+  customerId     String
+  customer       User            @relation("CustomerThreads", fields: [customerId], references: [id])
+  workerId       String // WorkerProfile id
+  worker         WorkerProfile   @relation(fields: [workerId], references: [id])
+  closed         Boolean         @default(false)
+  createdAt      DateTime        @default(now())
+  lastMessageAt  DateTime        @default(now())
+  lastSenderId   String? // user id of whoever wrote last; unread = last sender is not me and I have not read since
+  customerReadAt DateTime?
+  workerReadAt   DateTime?
+  messages       DirectMessage[]
+
+  @@unique([customerId, workerId])
+  @@index([workerId, lastMessageAt])
+  @@index([customerId, lastMessageAt])
+  @@index([lastMessageAt])
+}
+
+model DirectMessage {
+  id        String       @id @default(cuid())
+  threadId  String
+  thread    DirectThread @relation(fields: [threadId], references: [id], onDelete: Cascade)
+  senderId  String
+  sender    User         @relation("SentDirectMessages", fields: [senderId], references: [id])
+  body      String
+  createdAt DateTime     @default(now())
+
+  @@index([threadId, createdAt])
 }

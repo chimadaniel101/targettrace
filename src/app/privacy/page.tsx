@@ -20,8 +20,15 @@ export default function Privacy() {
           items={[
             "Your name, email address, phone number and password. We store your password in scrambled form, so we cannot read it.",
             "Your trade, city, years of experience, starting price and a short description of your work.",
-            "For a Business plan: your business name and company registration number.",
+            "For a Business plan: your business name and business license or entity number.",
             "Documents you upload as qualifications, such as certificates, licences, ID or photos of past work.",
+          ]}
+        />
+        <p><span className="font-medium text-fg">If you create a customer account:</span></p>
+        <List
+          items={[
+            "Your name, email address and password. We store your password in scrambled form, so we cannot read it.",
+            "The messages you send to workers and the messages they send to you.",
           ]}
         />
         <p><span className="font-medium text-fg">If you use the chat or leave a request:</span></p>
@@ -46,6 +53,7 @@ export default function Privacy() {
             "To review a worker's qualifications and decide whether the profile can be listed as verified.",
             "To show verified workers to customers searching by trade and city.",
             "To answer questions in the chat, and to let our team follow up on a request.",
+            "To deliver messages between customers and workers, and to email you a short notice (never the message itself) when you have a new one.",
             "To keep the site secure, for example by limiting repeated sign-in attempts.",
             "To meet our legal obligations.",
           ]}
@@ -57,7 +65,8 @@ export default function Privacy() {
           items={[
             "Customers searching the site see a verified worker's name or business name, trade, city, years of experience and starting price. They do not see your documents.",
             "Your uploaded documents can only be opened by you and by TargetTrace staff reviewing your account. They are never public.",
-            "Our staff can see account details, chat messages and requests so they can run the service and help you.",
+            "A customer and a worker who message each other can read that conversation, and the other person sees the name on the account. Neither sees the other's email address or password.",
+            "Our staff can see account details, chat messages, requests and the messages between customers and workers so they can run the service, keep people safe and help you.",
           ]}
         />
       </Section>

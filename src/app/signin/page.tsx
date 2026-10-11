@@ -2,6 +2,8 @@ import { Suspense } from "react";
 import { redirect } from "next/navigation";
 import { getCatalog } from "@/lib/db";
 import { getCurrentUser } from "@/lib/auth/user";
+import { isStaffRole } from "@/lib/auth/staff";
+import { safeNext } from "@/lib/safe-next";
 import AuthForms from "@/components/AuthForms";
 
 export const metadata = { title: "Sign in or register | TargetTrace" };
@@ -11,13 +13,16 @@ const first = (v: string | string[] | undefined) => (Array.isArray(v) ? v[0] : v
 
 async function Content({ searchParams }: { searchParams: Params }) {
   const [sp, user, { services, cities }] = await Promise.all([searchParams, getCurrentUser(), getCatalog()]);
-  if (user) redirect("/dashboard");
+  const next = safeNext(first(sp.next));
+  if (user) redirect(next ?? (user.role === "CUSTOMER" ? "/messages" : isStaffRole(user.role) ? "/staff" : "/dashboard"));
+  const mode = first(sp.mode);
   return (
     <AuthForms
       services={services.map((s) => ({ slug: s.slug, name: s.name }))}
       cities={cities.map((c) => c.city)}
-      initialMode={first(sp.mode) === "register" ? "register" : "signin"}
+      initialMode={mode === "register" ? "register" : mode === "customer" ? "customer" : "signin"}
       initialPlan={first(sp.plan).toLowerCase()}
+      next={next}
     />
   );
 }

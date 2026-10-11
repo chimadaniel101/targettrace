@@ -10,12 +10,20 @@ import { TradeIcon } from "./TradeIcon";
 import Select from "./Select";
 import QualificationPicker from "./QualificationPicker";
 
+type Mode = "signin" | "customer" | "register";
 type Props = {
   services: { slug: string; name: string }[];
   cities: string[];
-  initialMode: "signin" | "register";
+  initialMode: Mode;
   initialPlan: string;
+  next: string | null; // where to go after signing in (a path on this site)
 };
+
+const TABS: { mode: Mode; label: string }[] = [
+  { mode: "signin", label: "Sign in" },
+  { mode: "customer", label: "Join as a customer" },
+  { mode: "register", label: "Join as a worker" },
+];
 
 const input =
   "w-full rounded-lg border border-line bg-card px-3.5 py-2.5 text-sm text-fg outline-none placeholder:text-faint focus:border-brand";
@@ -23,27 +31,91 @@ const label = "mb-1.5 block text-sm font-medium";
 const btn =
   "w-full rounded-lg bg-brand hover:bg-brand-deep px-5 py-3 font-bold text-on-brand transition hover:opacity-90 disabled:opacity-50";
 
-export default function AuthForms({ services, cities, initialMode, initialPlan }: Props) {
-  const [mode, setMode] = useState(initialMode);
+export default function AuthForms({ services, cities, initialMode, initialPlan, next }: Props) {
+  const [mode, setMode] = useState<Mode>(initialMode);
   return (
     <div className="mx-auto w-full max-w-2xl">
-      <div className="mb-6 grid grid-cols-2 gap-1 rounded-lg border border-line bg-card p-1 text-sm font-semibold">
-        {(["signin", "register"] as const).map((m) => (
+      <div className="mb-6 grid grid-cols-3 gap-1 rounded-lg border border-line bg-card p-1 text-sm font-semibold">
+        {TABS.map((t) => (
           <button
-            key={m}
-            onClick={() => setMode(m)}
-            className={`rounded-md px-4 py-2.5 transition-colors ${mode === m ? "bg-brand text-on-brand" : "text-muted hover:text-fg"}`}
+            key={t.mode}
+            onClick={() => setMode(t.mode)}
+            aria-pressed={mode === t.mode}
+            className={`rounded-md px-2 py-2.5 leading-tight transition-colors sm:px-4 ${mode === t.mode ? "bg-brand text-on-brand" : "text-muted hover:text-fg"}`}
           >
-            {m === "signin" ? "Sign in" : "Register as a worker"}
+            {t.label}
           </button>
         ))}
       </div>
-      {mode === "signin" ? <SignIn /> : <Register services={services} cities={cities} initialPlan={initialPlan} />}
+      {mode === "signin" ? (
+        <SignIn next={next} />
+      ) : mode === "customer" ? (
+        <CustomerRegister next={next} />
+      ) : (
+        <Register services={services} cities={cities} initialPlan={initialPlan} />
+      )}
     </div>
   );
 }
 
-function SignIn() {
+function CustomerRegister({ next }: { next: string | null }) {
+  const router = useRouter();
+  const [error, setError] = useState("");
+  const [busy, setBusy] = useState(false);
+
+  async function submit(e: React.FormEvent<HTMLFormElement>) {
+    e.preventDefault();
+    setBusy(true);
+    setError("");
+    const f = new FormData(e.currentTarget);
+    try {
+      const res = await fetch("/api/register-customer", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ name: f.get("name"), email: f.get("email"), password: f.get("password") }),
+      });
+      const d = await res.json();
+      if (!res.ok) setError(d.error ?? "Could not create your account.");
+      else {
+        router.push(next ?? "/messages");
+        router.refresh();
+        return;
+      }
+    } catch {
+      setError("Could not connect. Please try again.");
+    }
+    setBusy(false);
+  }
+
+  return (
+    <form onSubmit={submit} className="space-y-4 rounded-xl border border-line bg-card p-6">
+      <div>
+        <h1 className="text-2xl font-semibold">Create a customer account</h1>
+        <p className="mt-1 text-sm text-muted">A free account lets you message verified workers and keep your conversations in one place.</p>
+      </div>
+      <div>
+        <label className={label} htmlFor="cust-name">Full name</label>
+        <input id="cust-name" name="name" autoComplete="name" required maxLength={100} className={input} />
+      </div>
+      <div>
+        <label className={label} htmlFor="cust-email">Email</label>
+        <input id="cust-email" name="email" type="email" autoComplete="email" required className={input} />
+      </div>
+      <div>
+        <label className={label} htmlFor="cust-password">Password</label>
+        <input id="cust-password" name="password" type="password" autoComplete="new-password" required minLength={8} placeholder="At least 8 characters" className={input} />
+      </div>
+      {error && <p role="alert" className="rounded-xl bg-red-500/10 px-3.5 py-2.5 text-sm text-red-500">{error}</p>}
+      <button disabled={busy} className={btn}>{busy ? "Creating your account…" : "Create account"}</button>
+      <p className="text-center text-xs text-faint">
+        By creating an account you agree to our <Link href="/terms" className="underline underline-offset-2">terms</Link> and{" "}
+        <Link href="/privacy" className="underline underline-offset-2">privacy policy</Link>.
+      </p>
+    </form>
+  );
+}
+
+function SignIn({ next }: { next: string | null }) {
   const router = useRouter();
   const [error, setError] = useState("");
   const [busy, setBusy] = useState(false);
@@ -61,7 +133,12 @@ function SignIn() {
       });
       const d = await res.json();
       if (!res.ok) setError(d.error ?? "Could not sign in.");
-      else router.push("/dashboard");
+      else {
+        // back to where they were going; otherwise customers land on their messages and staff in the staff area
+        router.push(next ?? (d.role === "CUSTOMER" ? "/messages" : d.role === "ADMIN" || d.role === "OPERATOR" ? "/staff" : "/dashboard"));
+        router.refresh();
+        return;
+      }
     } catch {
       setError("Could not connect. Please try again.");
     }
@@ -125,6 +202,7 @@ function Register({ services, cities, initialPlan }: Pick<Props, "services" | "c
       } else {
         if (d.problems?.length) setNotes(d.problems);
         router.push(d.problems?.length ? "/dashboard?upload=problems" : "/dashboard?welcome=1");
+        router.refresh();
       }
     } catch {
       setError("Could not connect. Please try again.");

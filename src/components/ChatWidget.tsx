@@ -149,6 +149,9 @@ export default function ChatWidget() {
                       {w.rating != null ? ` · rated ${w.rating}` : ""}
                       {w.priceFrom != null ? ` · from $${w.priceFrom.toLocaleString("en-US")}` : ""}
                     </div>
+                    <a href={`/messages/new?worker=${w.id}`} className="mt-2 inline-block font-semibold text-brand-text hover:underline">
+                      Message this worker
+                    </a>
                   </div>
                 ))}
               </div>

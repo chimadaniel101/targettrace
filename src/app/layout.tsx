@@ -1,7 +1,9 @@
 import type { Metadata } from "next";
 import { IBM_Plex_Sans, IBM_Plex_Mono } from "next/font/google";
 import "./globals.css";
+import { Suspense } from "react";
 import Header from "@/components/Header";
+import HeaderAccount from "@/components/HeaderAccount";
 import Footer from "@/components/Footer";
 import ChatWidget from "@/components/ChatWidget";
 import { themeScript } from "@/lib/theme-script";
@@ -47,7 +49,13 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
         />
       </head>
       <body className="flex min-h-full flex-col">
-        <Header />
+        <Header
+          account={
+            <Suspense fallback={null}>
+              <HeaderAccount />
+            </Suspense>
+          }
+        />
         {children}
         <Footer />
         <ChatWidget />

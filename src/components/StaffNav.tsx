@@ -11,6 +11,7 @@ export default function StaffNav({ name, role, pendingWorkers, waitingChats }: P
     { href: "/staff", label: "Overview", badge: 0, exact: true },
     { href: "/staff/workers", label: "Workers", badge: pendingWorkers },
     { href: "/staff/chats", label: "Chats", badge: waitingChats },
+    { href: "/staff/messages", label: "Messages", badge: 0 },
     { href: "/staff/jobs", label: "Jobs", badge: 0 },
     ...(role === "ADMIN" ? [{ href: "/admin/reports", label: "Reports", badge: 0 }] : []),
   ];

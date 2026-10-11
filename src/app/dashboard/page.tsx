@@ -1,4 +1,5 @@
 import { Suspense } from "react";
+import Link from "next/link";
 import { redirect } from "next/navigation";
 import { getCurrentUser } from "@/lib/auth/user";
 import { planById, priceLabel } from "@/lib/plans";
@@ -36,11 +37,39 @@ async function Content({ searchParams }: { searchParams: Params }) {
   const w = user.workerProfile;
 
   if (!w) {
+    const staff = user.role === "ADMIN" || user.role === "OPERATOR";
     return (
-      <div className="rounded-xl border border-line bg-card p-8">
-        <h1 className="text-2xl font-semibold">Hi {user.name}</h1>
-        <p className="mt-2 text-muted">This account has no worker profile.</p>
-        <div className="mt-5"><LogoutButton /></div>
+      <div className="space-y-6">
+        {!user.emailVerifiedAt && user.role === "CUSTOMER" && (
+          <div className="rounded-xl border border-amber-500/40 bg-amber-500/10 px-5 py-4 text-sm">
+            <strong>Please confirm your email address.</strong> We sent a link to <span className="font-semibold">{user.email}</span>.
+            Until it is confirmed, we cannot email you when a worker replies.
+            <ResendEmailButton />
+          </div>
+        )}
+        <div className="rounded-xl border border-line bg-card p-8">
+          <h1 className="text-2xl font-semibold">Hi {user.name.split(" ")[0]}</h1>
+          <p className="mt-1 text-sm text-muted">{user.email}</p>
+          <p className="mt-4 text-muted">
+            {user.role === "CUSTOMER"
+              ? "Find a verified worker and message them here."
+              : staff
+                ? "This is a TargetTrace team account."
+                : "This account has no worker profile."}
+          </p>
+          <div className="mt-5 flex flex-wrap gap-3">
+            {user.role === "CUSTOMER" && (
+              <>
+                <Link href="/find" className="rounded-lg bg-brand px-5 py-2.5 text-sm font-semibold text-on-brand hover:bg-brand-deep">Find a worker</Link>
+                <Link href="/messages" className="rounded-lg border border-line-hi px-5 py-2.5 text-sm font-semibold hover:bg-card-hi">My messages</Link>
+              </>
+            )}
+            {staff && (
+              <Link href="/staff" className="rounded-lg bg-brand px-5 py-2.5 text-sm font-semibold text-on-brand hover:bg-brand-deep">Open the staff area</Link>
+            )}
+            <LogoutButton />
+          </div>
+        </div>
       </div>
     );
   }
@@ -73,7 +102,10 @@ async function Content({ searchParams }: { searchParams: Params }) {
           <h1 className="text-3xl font-semibold tracking-tight">{w.businessName || user.name}</h1>
           <p className="mt-1 text-muted">{w.service.name} · {w.location.city} · {w.yearsExp} yrs experience</p>
         </div>
-        <LogoutButton />
+        <div className="flex flex-wrap gap-3">
+          <Link href="/messages" className="rounded-xl border border-line-hi px-4 py-2 text-sm font-semibold hover:bg-card-hi">Messages</Link>
+          <LogoutButton />
+        </div>
       </div>
 
       <div className="grid gap-4 md:grid-cols-2">

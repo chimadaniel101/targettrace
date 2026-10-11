@@ -13,7 +13,7 @@ const tabs = [
   { href: "/workers", label: "For workers" },
 ];
 
-export default function Header() {
+export default function Header({ account }: { account?: React.ReactNode }) {
   const path = usePathname();
   const active = (href: string) => (href === "/" ? path === "/" : path.startsWith(href));
 
@@ -24,7 +24,7 @@ export default function Header() {
           {/* transparent logo: white-and-gold on dark pages, near-black-and-gold on light pages */}
           <Image src="/logo-mark-dark.png" alt="" width={36} height={31} priority className="hidden h-8 w-auto dark:block" />
           <Image src="/logo-mark-light.png" alt="" width={36} height={31} priority className="h-8 w-auto dark:hidden" />
-          <span className="text-[17px] font-semibold tracking-tight">TargetTrace</span>
+          <span className="text-[17px] font-semibold tracking-tight max-[440px]:hidden">TargetTrace</span>
         </Link>
 
         <nav className="hidden items-stretch gap-1 text-[14px] font-medium md:flex" aria-label="Main">
@@ -42,7 +42,8 @@ export default function Header() {
           ))}
         </nav>
 
-        <div className="flex items-center">
+        <div className="flex shrink-0 items-center gap-0.5 sm:gap-1">
+          {account}
           <ThemeToggle />
         </div>
       </div>

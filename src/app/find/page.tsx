@@ -1,4 +1,5 @@
 import { Suspense } from "react";
+import Link from "next/link";
 import { db } from "@/lib/db";
 
 type Params = Promise<{ [key: string]: string | string[] | undefined }>;
@@ -45,6 +46,12 @@ async function Results({ searchParams }: { searchParams: Params }) {
               <div className="text-sm text-muted">{w.service.name} · {w.location.city}</div>
               <div className="mt-3 text-sm">{w.yearsExp} yrs experience</div>
               {w.priceFrom != null && <div className="text-sm">From ${w.priceFrom.toLocaleString("en-US")}</div>}
+              <Link
+                href={`/messages/new?worker=${w.id}`}
+                className="mt-4 inline-block rounded-lg bg-brand px-4 py-2 text-sm font-semibold text-on-brand hover:bg-brand-deep"
+              >
+                Message
+              </Link>
             </div>
           ))}
         </div>
