@@ -39,7 +39,7 @@ export default function WorkerReviewActions({ workerId, verification, suspended,
     <div className="space-y-4">
       <div>
         <label htmlFor="note" className="mb-1.5 block text-sm font-semibold">
-          Note to the worker <span className="font-normal text-faint">(required when sending back; they will see it)</span>
+          Note to the worker <span className="font-normal text-faint">(required when sending back or removing verification; it is emailed to them and shown on their dashboard)</span>
         </label>
         <textarea
           id="note"

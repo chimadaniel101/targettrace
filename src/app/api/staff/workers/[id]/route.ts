@@ -1,5 +1,6 @@
-import { NextResponse } from "next/server";
+import { NextResponse, after } from "next/server";
 import { db } from "@/lib/db";
+import { sendDecisionEmail } from "@/lib/decisionEmails";
 import { requireStaff } from "@/lib/auth/staff";
 
 const bad = (error: string, status = 400) => NextResponse.json({ error }, { status });
@@ -22,7 +23,7 @@ export async function POST(req: Request, ctx: { params: Promise<{ id: string }> 
   const { id } = await ctx.params;
   const w = await db.workerProfile.findUnique({
     where: { id },
-    include: { qualifications: { select: { id: true } }, user: { select: { emailVerifiedAt: true } } },
+    include: { qualifications: { select: { id: true } }, user: { select: { name: true, email: true, emailVerifiedAt: true } } },
   });
   if (!w) return bad("Worker not found", 404);
 
@@ -33,14 +34,17 @@ export async function POST(req: Request, ctx: { params: Promise<{ id: string }> 
       where: { id },
       data: { verification: "VERIFIED", verificationNote: note || null, verifiedAt: new Date(), verifiedById: auth.user.id },
     });
+    after(() => sendDecisionEmail(w.user, "approved", note));
   } else if (action === "reject" || action === "unverify") {
     if (note.length < 5) return bad("Please write a short note explaining why, so the worker knows what to fix.");
     await db.workerProfile.update({
       where: { id },
       data: { verification: "UNVERIFIED", verificationNote: note, verifiedAt: null, verifiedById: auth.user.id },
     });
+    after(() => sendDecisionEmail(w.user, action === "reject" ? "sent_back" : "unverified", note));
   } else if (action === "suspend" || action === "unsuspend") {
     await db.user.update({ where: { id: w.userId }, data: { suspended: action === "suspend" } });
+    after(() => sendDecisionEmail(w.user, action === "suspend" ? "suspended" : "restored", note));
   } else {
     return bad("Unknown action");
   }
